@@ -140,7 +140,7 @@ export const CV_SECTIONS_AFTER: CvSection[] = [
     id: 'talks',
     label: 'Talks & posters',
     entries: [
-      { title: 'RadioSim', organisation: 'Science at Low Frequencies XII (accepted for remote presentation)', dates: 'Dec 2026' },
+      { title: 'RadioSim', organisation: 'Science at Low Frequencies XII (remote presentation, draft schedule)', dates: '8 Dec 2026' },
       { title: 'RRIVis', organisation: 'School and Workshop on 21-cm Cosmology, TIFR Mumbai', dates: '9 Mar 2026' },
       { title: 'Radio Array Systematics: HERA Case Study', organisation: 'Science at Low Frequencies XI, France (presented by Dr. Rajorshi Chandra)', dates: 'Dec 2025' },
       { title: 'RRIVis: 21cm Visibility Simulator (poster)', organisation: 'In-House Physics Symposium, IISER Bhopal', dates: '5 Mar 2025' },

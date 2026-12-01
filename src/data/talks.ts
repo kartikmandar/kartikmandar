@@ -22,8 +22,8 @@ export const talks: Talk[] = [
       "eventWebsite": "https://salfconference.org/2026-12th-annual-science-at-low-frequencies-salf-conference/"
     },
     "scheduling": {
-      "talkDate": "2026-12-07T00:00:00.000Z",
-      "dateLabel": "Conference: 7–10 December 2026",
+      "talkDate": "2026-12-08T17:18:00.000Z",
+      "dateLabel": "8 December 2026, 10:18 MST (draft schedule)",
       "talkStatus": "upcoming"
     }
   },
