@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest'
-import { beatIndexForSlug, beatTargetProgress, JUMP_LOCAL, slugFor } from '../navigation'
+import { beatIndexForSlug, beatTargetProgress, choiceTargetProgress, flightProgressForSlug, JUMP_LOCAL, slugFor } from '../navigation'
 import { cumulativeRanges } from '../scrollMath'
 import { flightStart } from '../openingScroll'
+import { openingSlugAt } from '../openingStills'
 import { COPY_IN, COPY_OUT } from '../overlayView'
 
 describe('deep links', () => {
@@ -34,12 +35,20 @@ describe('deep links', () => {
 })
 
 describe('#choose', () => {
-  it('lands inside the choice, with the control on screen', async () => {
-    const { choiceOnScreen, choiceTargetProgress } = await import('../navigation')
-    const { splitProgress } = await import('../openingScroll')
-    const split = splitProgress(choiceTargetProgress())
-    expect(choiceOnScreen(split.openingProgress, split.handoff)).toBe(true)
-    expect(choiceOnScreen(0, 0)).toBe(false)
-    expect(choiceOnScreen(1, 0.5)).toBe(false)
+  it('lands inside the choice, with the control on screen', () => {
+    expect(openingSlugAt(choiceTargetProgress(), 'sun')).toBe('choose')
+    expect(openingSlugAt(0, 'sun')).toBe('')
+    expect(openingSlugAt(flightStart() - 0.001, 'sun')).toBe('night-sky')
+  })
+})
+
+describe('flightProgressForSlug', () => {
+  it('accepts links from all three views, including the opening and end card', () => {
+    expect(flightProgressForSlug('#timeline-choose')).toBeCloseTo(choiceTargetProgress())
+    expect(flightProgressForSlug('#very-massive-black-hole')).toBeGreaterThan(choiceTargetProgress())
+    expect(flightProgressForSlug('#timeline-rri-research')).toBe(beatTargetProgress(beatIndexForSlug('rri-research')))
+    expect(flightProgressForSlug('#lets-talk')).toBe(1)
+    expect(flightProgressForSlug('')).toBe(0)
+    expect(flightProgressForSlug('#missing')).toBeUndefined()
   })
 })

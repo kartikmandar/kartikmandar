@@ -11,39 +11,40 @@
 //   the beat's heading so screen readers hear where they landed;
 // - a "Skip the story" link appears on keyboard focus.
 
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { useStore } from 'zustand'
 import { BEATS } from './registry'
 import { journeyFrame, journeyStore } from './store'
 import { scrollToProgress } from './scrollEngine'
-import { CHOOSE_HASH, beatIndexForSlug, beatTargetProgress, choiceOnScreen, choiceTargetProgress, slugFor } from './navigation'
+import { beatIndexForSlug, beatTargetProgress, choiceTargetProgress, flightProgressForSlug, slugFor } from './navigation'
 import { STAR_MASS_ID } from './MassChoice'
 import { loadStore, reportLinked } from './loader'
 import { BEAT_HEADING_ID } from './Overlay'
-import { COPY_IN, COPY_OUT } from './overlayView'
+import { currentFlightSlug } from './storyPosition'
+import { replaceStoryLocation, storySlug } from './storyView'
 import { readCapture } from './capture'
 
-/** Moves focus to the visible beat's heading without scrolling (a11y after jumps). */
-export function focusBeatHeading(): void {
-  // The overlay mounts the new heading a frame or two after arrival: retry briefly.
-  let tries = 0
+function focusWhenReady(id: string, slug?: string): void {
+  const deadline = performance.now() + 1200
   const attempt = () => {
-    const heading = document.getElementById(BEAT_HEADING_ID)
-    if (heading) heading.focus({ preventScroll: true })
-    else if (++tries < 60) requestAnimationFrame(attempt)
+    const element = document.getElementById(id)
+    if (element && (!slug || element.dataset.storySlug === slug)) {
+      element.focus({ preventScroll: true })
+      if (document.activeElement === element) return
+    }
+    // The overlay mounts asynchronously and its fade can briefly hide a control.
+    if (performance.now() < deadline) requestAnimationFrame(attempt)
   }
   requestAnimationFrame(attempt)
 }
 
-/** Moves focus to the mass slider once the choice has mounted. */
+/** Moves focus to the visible beat's heading without scrolling. */
+export function focusBeatHeading(slug: string): void {
+  focusWhenReady(BEAT_HEADING_ID, slug)
+}
+
 function focusStarChoice(): void {
-  let tries = 0
-  const attempt = () => {
-    const slider = document.getElementById(STAR_MASS_ID)
-    if (slider) slider.focus({ preventScroll: true })
-    else if (++tries < 60) requestAnimationFrame(attempt)
-  }
-  requestAnimationFrame(attempt)
+  focusWhenReady(STAR_MASS_ID)
 }
 
 /** Flies back to the choice of mass and focuses the slider ("Try another star", decision 9.4). */
@@ -53,7 +54,7 @@ export function jumpToChoice(): void {
 
 function jumpTo(index: number): void {
   const i = Math.max(0, Math.min(BEATS.length - 1, index))
-  scrollToProgress(beatTargetProgress(i), { onComplete: focusBeatHeading })
+  scrollToProgress(beatTargetProgress(i), { onComplete: () => focusBeatHeading(slugFor(BEATS[i]!.id)) })
 }
 
 function isTyping(target: EventTarget | null): boolean {
@@ -64,38 +65,35 @@ function isTyping(target: EventTarget | null): boolean {
 export function JourneyNav() {
   const loaded = useStore(loadStore, (s) => s.done)
   const capture = readCapture().enabled
-  // The hash the page was opened with, captured before anything rewrites it.
-  const [initialHash] = useState(() => (typeof window !== 'undefined' ? window.location.hash : ''))
-  const [linked, setLinked] = useState(false)
 
-  // Initial deep link: once the loader is done, jump straight to the beat.
+  // Initial link before reveal, then follow fragment navigation in the open flight.
   useEffect(() => {
-    if (!loaded || capture || linked) return
-    const index = beatIndexForSlug(initialHash)
-    if (index >= 0) scrollToProgress(beatTargetProgress(index), { immediate: true, onComplete: focusBeatHeading })
-    else if (initialHash.toLowerCase() === CHOOSE_HASH) scrollToProgress(choiceTargetProgress(), { immediate: true, onComplete: focusStarChoice })
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-shot latch after the loader hands over
-    setLinked(true)
-    reportLinked() // the loader may reveal the story now (the story is already in place behind it)
-  }, [loaded, capture, linked, initialHash])
-
-  // Keep the hash in step with the beat whose copy is on screen (after any deep link is applied).
-  useEffect(() => {
-    if (capture || !linked) return
-    let lastHash = window.location.hash
-    const sync = () => {
-      const i = journeyStore.getState().activeIndex
-      const local = journeyFrame.local[i] ?? 0
-      const inFlight = journeyFrame.flight > 0 && local >= COPY_IN && local <= COPY_OUT
-      const choosing = journeyFrame.flight <= 0 && choiceOnScreen(journeyFrame.opening, journeyFrame.handoff)
-      const hash = inFlight ? `#${slugFor(BEATS[i]!.id)}` : choosing ? CHOOSE_HASH : ''
-      if (hash === lastHash) return
-      lastHash = hash
-      window.history.replaceState(window.history.state, '', `${window.location.pathname}${window.location.search}${hash}`)
+    if (!loaded || capture) return
+    const followLink = () => {
+      const hash = window.location.hash
+      const progress = flightProgressForSlug(hash)
+      if (progress === undefined) return
+      const slug = storySlug(hash)
+      const focus = slug === 'choose' ? focusStarChoice : undefined
+      const onComplete = beatIndexForSlug(slug) >= 0 || slug === 'lets-talk' ? () => focusBeatHeading(slug) : focus
+      scrollToProgress(progress, { immediate: true, onComplete })
     }
-    const timer = window.setInterval(sync, 400) // cheap, throttled; history writes are rate-limited by browsers
-    return () => window.clearInterval(timer)
-  }, [capture, linked])
+    followLink()
+    reportLinked()
+    window.addEventListener('hashchange', followLink)
+    let lastSlug = currentFlightSlug()
+    const sync = () => {
+      const slug = currentFlightSlug()
+      if (slug === lastSlug) return
+      lastSlug = slug
+      replaceStoryLocation(slug)
+    }
+    const timer = window.setInterval(sync, 400)
+    return () => {
+      window.removeEventListener('hashchange', followLink)
+      window.clearInterval(timer)
+    }
+  }, [loaded, capture])
 
   // Keyboard: J/→ next, K/← previous, Esc to the end.
   useEffect(() => {

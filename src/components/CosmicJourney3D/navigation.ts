@@ -3,15 +3,15 @@
 // and a scroll target inside its held shot, so a jump lands with the copy visible.
 import { BEATS, SCROLL_LENGTHS } from './registry'
 import { cumulativeRanges, type Range } from './scrollMath'
-import { flightFractionToGlobal, OPENING_FRACTION } from './openingScroll'
-import { segmentRange } from './openingStory'
+import { flightFractionToGlobal } from './openingScroll'
+import { OPENING_STILLS, TRUNK_STILLS } from './openingStills'
 import { SHOT_TRAVEL } from './cameraPath'
-import { slugFor } from './storyView'
+import { slugFor, storySlug } from './storyView'
 
 export { slugFor }
 
 export function beatIndexForSlug(slug: string, ids: readonly string[] = BEATS.map((b) => b.id)): number {
-  const clean = slug.replace(/^#/, '').toLowerCase()
+  const clean = storySlug(slug)
   return ids.findIndex((id) => slugFor(id) === clean)
 }
 
@@ -28,12 +28,15 @@ export const CHOOSE_HASH = '#choose'
 
 /** Where `#choose` lands: the middle of the choice segment, with the control on screen. */
 export function choiceTargetProgress(): number {
-  const range = segmentRange('choice')
-  return OPENING_FRACTION * ((range.start + range.end) / 2)
+  return TRUNK_STILLS.choose.progress
 }
 
-/** True while the choice of mass is on screen (opening progress inside the choice segment, before the hand-off). */
-export function choiceOnScreen(opening: number, handoff: number): boolean {
-  const range = segmentRange('choice')
-  return handoff <= 0 && opening >= range.start && opening < range.end
+/** Return undefined for unknown links so an in-page typo leaves the reader in place. */
+export function flightProgressForSlug(hash: string): number | undefined {
+  const slug = storySlug(hash)
+  if (!slug || slug === 'opening') return 0
+  if (slug === 'lets-talk') return 1
+  const beat = beatIndexForSlug(slug)
+  if (beat >= 0) return beatTargetProgress(beat)
+  return OPENING_STILLS.find((still) => still.name === slug)?.progress
 }

@@ -13,7 +13,7 @@ import { BEATS, SCROLL_LENGTHS } from './registry'
 import { cumulativeRanges } from './scrollMath'
 import { journeyFrame, useActiveBeat } from './store'
 import { scrollToProgress } from './scrollEngine'
-import { beatTargetProgress } from './navigation'
+import { beatTargetProgress, slugFor } from './navigation'
 import { focusBeatHeading, jumpToChoice } from './JourneyNav'
 
 const RAIL_HEIGHT = '62vh'
@@ -37,7 +37,9 @@ export function ChapterRail() {
     })
   }, [])
 
-  const jump = (i: number) => scrollToProgress(beatTargetProgress(i, ranges), { onComplete: focusBeatHeading })
+  const jump = (index: number) => scrollToProgress(beatTargetProgress(index, ranges), {
+    onComplete: () => focusBeatHeading(slugFor(BEATS[index]!.id)),
+  })
 
   return (
     <nav aria-label="Story chapters" className="journey-rail" style={rail}>

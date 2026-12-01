@@ -2,6 +2,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { Light, type Object3D } from 'three'
 import { useThree } from '@react-three/fiber'
 import { useStore } from 'zustand'
 import { FIRST_VISIT_MIN_MS, REVEAL_MS, loadStore, reportLoad, SEEN_KEY } from './loader'
@@ -9,57 +10,86 @@ import { journeyFrame } from './store'
 import { getLenis } from './scrollEngine'
 import { compileScene } from './rendererLifecycle'
 import { LoaderView } from './LoaderView'
+import { beatIndexForSlug } from './navigation'
+import { storySlug } from './storyView'
+import { readCapture } from './capture'
+
+export const FLIGHT_SCENES = 'journey-flight-scenes'
 
 /** Frames the flight's opening is drawn behind the loader so buffers, textures and glyphs upload early. */
 const WARMUP_FRAMES = 4
 
-/**
- * Inside the Canvas: compiles every material in the scene (all 31 beats and
- * the opening) before the story starts, so no beat
- * hitches on first arrival. compileScene uses KHR_parallel_shader_compile when
- * available. Progress feeds the loader's point of light.
- */
+/** Compile the landing shot before reveal and prewarm one later scene at a time during idle time. */
 export function Precompile() {
   const gl = useThree((s) => s.gl)
   const scene = useThree((s) => s.scene)
   const camera = useThree((s) => s.camera)
+
   useEffect(() => {
     let cancelled = false
-    reportLoad(0.35) // canvas live
-    const raf = requestAnimationFrame(() => {
-      // compileAsync, but it stops when this effect is cleaned up (Strict Mode's dev remount
-      // disposes the first mount's materials mid-compile, and three's own poll throws on them).
-      Promise.resolve()
-        .then(() => compileScene(gl, scene, camera, () => cancelled))
-        .catch(() => undefined) // a failed precompile only costs a first-arrival hitch
-        .then(() => {
-          if (cancelled) return
-          reportLoad(0.85)
-          // Warm-up: draw the flight's start (beats 1–2, sky) for a few frames
-          // while the loader still covers the screen. compileAsync built the
-          // programs; this uploads geometry, textures and glyphs, so the
-          // hand-off into the story does not hitch on first reveal.
-          journeyFrame.warmup = true
-          let frames = 0
-          const tick = () => {
-            if (cancelled) {
-              journeyFrame.warmup = false
-              return
-            }
-            frames += 1
-            if (frames < WARMUP_FRAMES) {
-              requestAnimationFrame(tick)
-              return
-            }
-            journeyFrame.warmup = false
-            reportLoad(1, true)
+    let frame = 0
+    let cancelIdle = () => {}
+    const compile = async (root: Object3D) => {
+      try {
+        await compileScene(gl, root, camera, () => cancelled, scene)
+      } catch {
+        // Three will try again when the material is first drawn.
+      }
+    }
+
+    reportLoad(0.35)
+    frame = requestAnimationFrame(async () => {
+      const flight = scene.getObjectByName(FLIGHT_SCENES)
+      const beats = flight?.children ?? []
+      const slug = storySlug(window.location.hash)
+      // The finale constellation is the last child, after the beat scenes.
+      const linkedBeat = slug === 'lets-talk' ? beats.length - 2 : beatIndexForSlug(slug)
+      const firstBeat = Math.max(0, linkedBeat)
+      const firstScenes = beats.slice(Math.max(0, firstBeat - 1), firstBeat + 2)
+      if (firstBeat >= beats.length - 3 && beats.at(-1)) firstScenes.push(beats.at(-1)!)
+      const surroundings = scene.children.filter((root) => root !== flight && !(root instanceof Light))
+      const capture = readCapture().enabled
+
+      await Promise.all((capture ? [scene] : [...surroundings, ...new Set(firstScenes)]).map(compile))
+      if (cancelled) return
+
+      reportLoad(0.85)
+      journeyFrame.warmup = capture || linkedBeat < 1
+      let warmupFrames = 0
+      const warmup = () => {
+        if (++warmupFrames < WARMUP_FRAMES) {
+          frame = requestAnimationFrame(warmup)
+          return
+        }
+        journeyFrame.warmup = false
+        reportLoad(1, true)
+        const remaining = beats.filter((beat) => !firstScenes.includes(beat))
+        if (capture || !remaining.length) return
+        const schedule = () => {
+          if (cancelled || !remaining.length) return
+          if (typeof window.requestIdleCallback === 'function') {
+            const id = window.requestIdleCallback(prewarm)
+            cancelIdle = () => window.cancelIdleCallback(id)
+          } else {
+            const id = window.setTimeout(prewarm, 100)
+            cancelIdle = () => window.clearTimeout(id)
           }
-          requestAnimationFrame(tick)
-        })
+        }
+        const prewarm = async () => {
+          const beat = remaining.shift()
+          if (beat && !cancelled) await compile(beat)
+          schedule()
+        }
+        const id = window.setTimeout(schedule, REVEAL_MS)
+        cancelIdle = () => window.clearTimeout(id)
+      }
+      frame = requestAnimationFrame(warmup)
     })
     return () => {
       cancelled = true
-      cancelAnimationFrame(raf)
+      cancelAnimationFrame(frame)
+      cancelIdle()
+      journeyFrame.warmup = false
     }
   }, [gl, scene, camera])
   return null

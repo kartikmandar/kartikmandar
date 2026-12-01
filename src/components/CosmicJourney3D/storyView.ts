@@ -46,3 +46,26 @@ export function storeView(view: StoryView): void {
 export function slugFor(id: string): string {
   return id.replace(/-wrapper$/, '').replace(/-section$/, '')
 }
+
+/** Article IDs are prefixed to leave flight and calm fragments available for custom navigation. */
+export function storySlug(hash: string): string {
+  return hash.replace(/^#/, '').toLowerCase().replace(/^timeline-/, '')
+}
+
+export function storyHref(
+  { pathname, search }: Pick<Location, 'pathname' | 'search'>,
+  slug: string,
+  view?: StoryView,
+): string {
+  const params = new URLSearchParams(search)
+  if (view) params.set('view', view)
+  return `${pathname}${params.size ? `?${params}` : ''}${slug ? `#${slug}` : ''}`
+}
+
+export function replaceStoryLocation(slug: string, view?: StoryView): void {
+  const { pathname, search, hash } = window.location
+  const href = storyHref(window.location, slug, view)
+  if (href !== pathname + search + hash) {
+    window.history.replaceState(window.history.state, '', href)
+  }
+}

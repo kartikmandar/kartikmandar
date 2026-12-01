@@ -48,6 +48,7 @@ export function TopBar() {
     <header
       className={cn(
         'fixed inset-x-0 top-0 z-[var(--z-chrome)] transition-transform duration-500 ease-out-expo',
+        journey && 'story-site-header',
         // Keyboard focus brings a tucked bar back, so nobody tabs through hidden links.
         tucked && '-translate-y-full focus-within:translate-y-0',
       )}
@@ -59,9 +60,9 @@ export function TopBar() {
           scrolled && !journey ? 'opacity-100' : 'opacity-0',
         )}
       />
-      <div className="relative flex h-16 items-center justify-between gap-4 px-4 md:h-20 md:px-8">
+      <div className={cn('relative flex h-16 items-center justify-between px-4 md:h-20 md:px-8', journey ? 'gap-2 md:gap-4' : 'gap-4')}>
         {journey ? (
-          <span />
+          <div id="story-header-controls" className="flex min-w-0 items-center gap-1 sm:gap-2" />
         ) : (
           <Link href="/" className="rounded-sm" aria-label="Kartik Mandar, home">
             <span className="font-display text-[1.65rem] leading-none tracking-[-0.01em] text-foreground md:text-[1.9rem]">

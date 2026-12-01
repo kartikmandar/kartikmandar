@@ -47,7 +47,7 @@ export function releaseOnUnmount(renderer: Pick<THREE.WebGLRenderer, 'forceConte
 
 /** What compileScene needs from the renderer (WebGLRenderer, or a fake in tests). */
 export interface CompilingRenderer {
-  compile: (scene: THREE.Object3D, camera: THREE.Camera) => Set<THREE.Material>
+  compile: (scene: THREE.Object3D, camera: THREE.Camera, targetScene?: THREE.Scene) => Set<THREE.Material>
   properties: { get: (material: THREE.Material) => unknown }
   extensions: { has: (name: string) => boolean }
 }
@@ -64,8 +64,9 @@ export function compileScene(
   scene: THREE.Object3D,
   camera: THREE.Camera,
   isCancelled: () => boolean,
+  targetScene?: THREE.Scene,
 ): Promise<boolean> {
-  const pending = renderer.compile(scene, camera)
+  const pending = renderer.compile(scene, camera, targetScene)
   return new Promise((resolve) => {
     const check = () => {
       if (isCancelled()) {

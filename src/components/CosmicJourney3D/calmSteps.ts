@@ -5,7 +5,7 @@ import {
   CHOICE_LINE, CLEARING_LINE, DEFAULT_STAR_PATH, HANDOFF_LINE, OPENING_HEADING, OPENING_TRUNK, PLANETS_LINE, starPath, type StarPathId,
 } from './openingStory'
 import { openingPoster, PATH_STILLS, TRUNK_STILLS } from './openingStills'
-import { slugFor } from './storyView'
+import { slugFor, storySlug } from './storyView'
 
 export interface CalmStep {
   /** URL hash without the #. The first step has none. */
@@ -130,7 +130,7 @@ const BEAT_STEPS: CalmStep[] = [
 export const CALM_STEPS: CalmStep[] = calmSteps(DEFAULT_STAR_PATH)
 
 export function stepForHash(hash: string, steps: readonly CalmStep[] = CALM_STEPS): number {
-  const slug = hash.replace(/^#/, '').toLowerCase()
+  const slug = storySlug(hash)
   if (!slug) return 0
   const index = steps.findIndex((step) => step.slug === slug)
   return index >= 0 ? index : 0

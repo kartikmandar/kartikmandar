@@ -8,6 +8,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { CONTACT_EMAIL } from '@/constants/navigation'
 import { calmSteps, stepForHash } from './calmSteps'
+import { replaceStoryLocation, storySlug } from './storyView'
 import { STAR_PATHS } from './openingStory'
 import { massReadout, pathForMass, setStarMass, starStore, useStarMass, withStarParam } from './starChoice'
 
@@ -39,12 +40,21 @@ export function CalmStory({ canFly, onFlight, onTimeline }: { canFly: boolean; o
 
   // The hash follows the step, so links work and the flight or timeline can pick up here.
   useEffect(() => {
-    const hash = step.slug ? `#${step.slug}` : ''
-    window.history.replaceState(window.history.state, '', `${window.location.pathname}${window.location.search}${hash}`)
+    replaceStoryLocation(step.slug)
     if (!moved.current) return
-    window.scrollTo(0, 0)
+    window.scrollTo({ top: 0, behavior: 'instant' })
     headingRef.current?.focus({ preventScroll: true })
   }, [step.slug])
+
+  useEffect(() => {
+    const followLink = () => {
+      const slug = storySlug(window.location.hash)
+      const next = steps.findIndex((candidate) => candidate.slug === slug)
+      if (next >= 0) goTo(next)
+    }
+    window.addEventListener('hashchange', followLink)
+    return () => window.removeEventListener('hashchange', followLink)
+  }, [goTo, steps])
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -125,8 +135,7 @@ export function CalmStory({ canFly, onFlight, onTimeline }: { canFly: boolean; o
         )}
       </div>
 
-      {/* Pinned, so the main controls stay on screen however long the text is. The right padding clears the audio button. */}
-      <div className="sticky bottom-0 mt-auto flex flex-wrap items-center gap-3 bg-background py-4 pr-20">
+      <div className="mt-auto flex flex-wrap items-center gap-3 bg-background pb-[max(1rem,env(safe-area-inset-bottom))] pt-4">
         <button type="button" className={CONTROL} disabled={index === 0} onClick={() => goTo(index - 1)}>Previous</button>
         <button type="button" className={CONTROL} disabled={index === lastIndex} onClick={() => goTo(index + 1)}>Next</button>
         <span aria-live="polite" className="text-sm text-muted-foreground">{index + 1} of {steps.length}</span>

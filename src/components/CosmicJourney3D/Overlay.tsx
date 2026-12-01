@@ -14,6 +14,7 @@ import { addEffect } from '@react-three/fiber'
 import { gsap } from 'gsap'
 import { SplitText } from 'gsap/SplitText'
 import { BEATS } from './registry'
+import { slugFor } from './storyView'
 import { openingLineIndex, openingLines } from './openingStory'
 import { useStarPath } from './starChoice'
 import { MassChoice } from './MassChoice'
@@ -94,7 +95,8 @@ export function Overlay() {
             }),
         })
       })
-      gsap.from(root.querySelectorAll('[data-fade]'), { autoAlpha: 0, y: 8, duration: 0.8, ease: 'power2.out', stagger: 0.08 })
+      const fading = root.querySelectorAll('[data-fade]')
+      if (fading.length) gsap.from(fading, { autoAlpha: 0, y: 8, duration: 0.8, ease: 'power2.out', stagger: 0.08 })
     }, root)
     return () => ctx.revert()
   }, [view, capture.enabled])
@@ -118,7 +120,7 @@ export function Overlay() {
       <div className="journey-end" style={endWrap}>
         <div ref={rootRef} key="end" style={endInner}>
           <div data-fade style={eyebrow}>Still searching for signals</div>
-          <h2 id={BEAT_HEADING_ID} tabIndex={-1} data-split style={endTitle}>Let&apos;s talk.</h2>
+          <h2 id={BEAT_HEADING_ID} tabIndex={-1} data-story-slug="lets-talk" data-split style={endTitle}>Let&apos;s talk.</h2>
           <p data-split style={{ ...body, maxWidth: 560, margin: '0 auto 30px' }}>
             Research, open-source tools, or a hard problem that needs both. I&apos;d love to hear from you.
           </p>
@@ -143,6 +145,12 @@ export function Overlay() {
       <div className={lowered ? 'journey-lowered' : undefined} style={lowered ? { ...openingWrap, ...choiceWrap } : openingWrap}>
         <div ref={rootRef} key={`opening-${view.index}`} style={lowered ? { width: '100%' } : undefined}>
           <h2 data-split style={lowered ? { ...openingText, ...choiceText } : openingText}>{line.text}</h2>
+          {line.segment === 'cloud' && !capture.enabled && (
+            <nav aria-label="Opening shortcuts" data-fade className="mt-6 flex flex-wrap justify-center gap-2">
+              <a href="#choose" className="journey-chip" style={chip}>Choose a star</a>
+              <a href="#nao" className="journey-chip" style={chip}>Go to my story</a>
+            </nav>
+          )}
           {choosing && <div data-fade><MassChoice /></div>}
           {line.aside === 'lifetime' && <div data-fade><LifetimeTimeline /></div>}
           {line.segment === 'handoff' && <div data-fade><TryAnotherStar /></div>}
@@ -163,7 +171,7 @@ export function Overlay() {
           <span style={{ opacity: 0.6 }}>{pad(view.index + 1)} / {pad(BEATS.length)}</span>
           {beat.eyebrow && <span>{` · ${beat.eyebrow}`}</span>}
         </div>
-        <h2 id={BEAT_HEADING_ID} tabIndex={-1} data-split style={headline}>{beat.headline}</h2>
+        <h2 id={BEAT_HEADING_ID} tabIndex={-1} data-story-slug={slugFor(beat.id)} data-split style={headline}>{beat.headline}</h2>
         {beat.body && <p data-split style={body}>{beat.body}</p>}
         {beat.typedPhrases && (
           <ol data-fade style={phrases}>

@@ -77,3 +77,17 @@ export const OPENING_STILLS: readonly OpeningStill[] = [
 export function openingPoster(name: string): string {
   return `/media/my-story/opening-${name}.webp`
 }
+
+/** The corresponding still-image step for a position in the flight's opening. */
+export function openingSlugAt(progress: number, star: StarPathId): string {
+  if (progress >= OPENING_FRACTION) return TRUNK_STILLS.sky.name
+  if (progress >= inSegment('planets', 0)) {
+    const stills = PATH_STILLS[star]
+    return stills.reduce((nearest, still) =>
+      Math.abs(progress - still.progress) < Math.abs(progress - nearest.progress) ? still : nearest,
+    ).name
+  }
+  if (progress >= inSegment('choice', 0)) return TRUNK_STILLS.choose.name
+  if (progress >= inSegment('protostar', 0)) return TRUNK_STILLS.protostar.name
+  return ''
+}

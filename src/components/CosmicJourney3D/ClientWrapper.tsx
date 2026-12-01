@@ -2,11 +2,14 @@
 
 import { Component, useCallback, useEffect, useState, type ReactNode } from 'react'
 import dynamic from 'next/dynamic'
+import { createPortal } from 'react-dom'
+import { GlobalAudioButton } from '@/components/GlobalAudioButton'
 import { CalmStory } from './CalmStory'
 import { readCapture } from './capture'
 import { LoaderView } from './LoaderView'
-import { chooseView, readStoredView, storeView, type StoryView } from './storyView'
-import { readJourneyEnv } from './tiers'
+import { chooseView, isStoryView, readStoredView, replaceStoryLocation, storeView, storySlug, type StoryView } from './storyView'
+import { currentFlightSlug, currentTimelineSlug, timelineTarget } from './storyPosition'
+import { readJourneyEnv, type JourneyEnv } from './tiers'
 
 // dynamic(..., { ssr: false }) is only allowed inside a Client Component in
 // Next.js 16 (Server Components reject it). This thin client wrapper keeps the
@@ -42,12 +45,16 @@ const VIEW_BUTTON = 'mono-label fixed bottom-7 left-6 z-[var(--z-floating)] inli
 export default function CosmicJourney3DClient() {
   // Null until the browser probe runs, so the server and first paint show the loader.
   const [view, setView] = useState<StoryView | null>(null)
+  const [environment, setEnvironment] = useState<JourneyEnv | null>(null)
   const [canFly, setCanFly] = useState(false)
+  const [controls, setControls] = useState<HTMLElement | null>(null)
   const capture = readCapture()
 
   /* eslint-disable react-hooks/set-state-in-effect -- one-time init: reads browser APIs (matchMedia, webgl2 probe) only available after mount */
   useEffect(() => {
+    setControls(document.getElementById('story-header-controls'))
     const env = readJourneyEnv()
+    setEnvironment(env)
     const capable = capture.enabled || (env.webgl2 && !env.softwareRenderer)
     const requested = new URLSearchParams(window.location.search).get('view')
     setCanFly(capable)
@@ -56,7 +63,7 @@ export default function CosmicJourney3DClient() {
     // Follow a system setting change, unless the visitor has chosen a view themselves.
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
     const onChange = () => {
-      if (capture.enabled || requested || readStoredView()) return
+      if (capture.enabled || isStoryView(new URLSearchParams(window.location.search).get('view')) || readStoredView()) return
       setView(chooseView({ requested: null, stored: null, reducedMotion: motion.matches, canFly: capable }))
     }
     motion.addEventListener('change', onChange)
@@ -71,24 +78,32 @@ export default function CosmicJourney3DClient() {
     const links = document.querySelectorAll<HTMLElement>('.story-article a')
     root.dataset.storyMode = view
     if (view === 'flight') links.forEach((link) => { link.tabIndex = -1 })
+    const followTimelineLink = () => {
+      const target = timelineTarget(storySlug(window.location.hash))
+      if (target) target.scrollIntoView({ behavior: 'instant' })
+      else if (!window.location.hash) window.scrollTo({ top: 0, behavior: 'instant' })
+    }
     if (view === 'timeline') {
-      const slug = window.location.hash.slice(1)
-      // Prefixed ids: a bare one would make the browser's own hash jump fight the flight's.
-      const target = slug ? document.getElementById(`timeline-${slug}`) : null
-      if (target) target.scrollIntoView()
-      else window.scrollTo(0, 0)
+      followTimelineLink()
+      window.addEventListener('hashchange', followTimelineLink)
     }
     return () => {
+      window.removeEventListener('hashchange', followTimelineLink)
       delete root.dataset.storyMode
       links.forEach((link) => link.removeAttribute('tabindex'))
     }
   }, [view])
 
   const choose = useCallback((next: StoryView) => {
+    const linkedSlug = storySlug(window.location.hash)
+    const slug = view === 'timeline' ? currentTimelineSlug()
+      : view === 'flight' && !document.querySelector('.story-loader[aria-label="Loading the journey"]') ? currentFlightSlug()
+      : linkedSlug
+    replaceStoryLocation(slug, next)
     storeView(next)
     setView(next)
-    if (next !== 'timeline') window.scrollTo(0, 0)
-  }, [])
+    if (next !== 'timeline') window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [view])
 
   // Not stored: the failure may not happen next time.
   const fallFromFlight = useCallback(() => {
@@ -98,12 +113,12 @@ export default function CosmicJourney3DClient() {
   }, [])
   const fallFromCalm = useCallback(() => setView('timeline'), [])
 
-  if (!view) return <LoaderView progress={0.05} />
+  if (!view || !environment) return <LoaderView progress={0.05} />
 
   if (view === 'flight') {
     return (
       <StoryBoundary key="flight" onFail={fallFromFlight}>
-        <CosmicJourney3D onAbandon={fallFromFlight} />
+        <CosmicJourney3D environment={environment} onAbandon={fallFromFlight} />
         {!capture.hideUi && (
           <button type="button" className={VIEW_BUTTON} onClick={() => choose('calm')}>Reduce effects</button>
         )}
@@ -111,13 +126,24 @@ export default function CosmicJourney3DClient() {
     )
   }
 
-  if (view === 'calm') {
-    return (
-      <StoryBoundary key="calm" onFail={fallFromCalm}>
-        <CalmStory canFly={canFly} onFlight={() => choose('flight')} onTimeline={() => choose('timeline')} />
-      </StoryBoundary>
-    )
-  }
-
-  return <button type="button" className={VIEW_BUTTON} onClick={() => choose('calm')}>One beat at a time</button>
+  return (
+    <>
+      {controls && createPortal(
+        <>
+          {view === 'timeline' && (
+            <button type="button" className="glass min-h-10 rounded-full px-2 text-xs leading-tight sm:px-3" onClick={() => choose('calm')}>
+              One beat at a time
+            </button>
+          )}
+          <GlobalAudioButton inline />
+        </>,
+        controls,
+      )}
+      {view === 'calm' && (
+        <StoryBoundary key="calm" onFail={fallFromCalm}>
+          <CalmStory canFly={canFly} onFlight={() => choose('flight')} onTimeline={() => choose('timeline')} />
+        </StoryBoundary>
+      )}
+    </>
+  )
 }

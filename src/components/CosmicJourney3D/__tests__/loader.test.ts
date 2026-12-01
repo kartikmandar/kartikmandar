@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest'
-import { glowFor, loadStore, reportLoad } from '../loader'
+import { glowFor, loadStore, reportLinked, reportLoad, resetLoad } from '../loader'
 
 describe('loader progress', () => {
   beforeEach(() => loadStore.setState({ progress: 0.05, done: false }))
@@ -25,4 +25,11 @@ describe('loader progress', () => {
     expect(b.halo).toBeGreaterThan(a.halo)
     expect(glowFor(-1)).toEqual(a)
   })
+})
+
+it('starts over when a new flight mounts after a completed one', () => {
+  reportLoad(1, true)
+  reportLinked()
+  resetLoad()
+  expect(loadStore.getState()).toEqual({ progress: 0.05, done: false, linked: false })
 })

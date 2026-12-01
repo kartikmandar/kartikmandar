@@ -4,7 +4,7 @@ import { BEATS_META } from './beatsMeta'
 import { CONTACT_EMAIL } from '@/constants/navigation'
 import { slugFor } from './storyView'
 import { NARRATIVE, PAGE_SUBTITLE, PAGE_TITLE } from './narrative'
-import { DEFAULT_STAR_PATH, LIFETIME_FORMULA_LINE, OPENING_HEADING, openingLines, pathSummary, STAR_PATHS } from './openingStory'
+import { DEFAULT_STAR_PATH, CHOICE_LINE, LIFETIME_FORMULA_LINE, OPENING_HEADING, openingLines, pathSummary, STAR_PATHS } from './openingStory'
 
 const SUN_LINES = openingLines(DEFAULT_STAR_PATH)
 
@@ -32,7 +32,7 @@ export function StoryArticle() {
         <section id="timeline-opening" className="story-article-beat">
           <h2 className="font-display text-display-md text-foreground">{OPENING_HEADING}</h2>
           <div className="mt-3 space-y-3 text-lg leading-relaxed text-muted-foreground">
-            {SUN_LINES.slice(0, -1).map((line) => <p key={line.text}>{line.text}</p>)}
+            {SUN_LINES.slice(0, -1).map((line) => <p key={line.text} id={line.text === CHOICE_LINE ? 'timeline-choose' : undefined}>{line.text}</p>)}
             <p>{LIFETIME_FORMULA_LINE}</p>
           </div>
           <dl className="mt-6 space-y-4">
@@ -43,7 +43,7 @@ export function StoryArticle() {
               </div>
             ))}
           </dl>
-          <p className="mt-6 text-lg leading-relaxed text-foreground">{SUN_LINES[SUN_LINES.length - 1]!.text}</p>
+          <p id="timeline-night-sky" className="mt-6 text-lg leading-relaxed text-foreground">{SUN_LINES[SUN_LINES.length - 1]!.text}</p>
         </section>
 
         {NARRATIVE.map((beat) => (

@@ -13,7 +13,7 @@ import { ChapterRail } from './ChapterRail'
 import { BEATS, TOTAL_SCROLL_VH } from './registry'
 import { ORIGIN_ANCHOR } from './beatsMeta'
 import { ease } from './art/anim'
-import { adaptiveDpr, DPR_START_FACTOR, readJourneyEnv, selectQuality } from './tiers'
+import { adaptiveDpr, DPR_START_FACTOR, selectQuality, type JourneyEnv } from './tiers'
 import { TierGovernor } from './TierGovernor'
 import { beatVisible } from './cameraPath'
 import { cumulativeRanges } from './scrollMath'
@@ -24,8 +24,8 @@ import { readCapture, CAPTURE_SETTLE_FRAMES } from './capture'
 import { getLenis } from './scrollEngine'
 import { FinaleConstellation } from './FinaleConstellation'
 import { OpeningStage } from './scenes/OpeningStage'
-import { JourneyLoader, Precompile } from './JourneyLoader'
-import { LoaderView } from './LoaderView'
+import { FLIGHT_SCENES, JourneyLoader, Precompile } from './JourneyLoader'
+import { resetLoad } from './loader'
 import { JourneyNav } from './JourneyNav'
 import { ContextGuard } from './ContextGuard'
 import { guardForcedContextLoss, releaseOnUnmount } from './rendererLifecycle'
@@ -130,13 +130,13 @@ function SceneHost({ quality, reducedMotion }: { quality: QualityTier; reducedMo
       <JourneyDriver />
       <OriginLight />
       <OpeningStage quality={quality} reducedMotion={reducedMotion} />
-      <group ref={flight}>
+      <group ref={flight} name={FLIGHT_SCENES}>
       {BEATS.map((b, i) => (
         <group key={b.id} ref={(group) => { groups.current[i] = group }} position={b.meta.anchor.position} visible={false}>
           <b.Scene index={i} quality={quality} reducedMotion={reducedMotion} />
         </group>
       ))}
-      <FinaleConstellation />
+      <group><FinaleConstellation /></group>
       </group>
     </>
   )
@@ -165,25 +165,16 @@ function CaptureReady() {
   return null
 }
 
-export default function CosmicJourney3D({ onAbandon }: { onAbandon: () => void }) {
-  const [ready, setReady] = useState(false)
-  const [quality, setQuality] = useState<QualityTier>('high')
-  const [halfFloat, setHalfFloat] = useState(true)
+export default function CosmicJourney3D({
+  environment, onAbandon,
+}: { environment: JourneyEnv; onAbandon: () => void }) {
+  const [quality, setQuality] = useState<QualityTier>(() => selectQuality(environment))
   const [frameloop, setFrameloop] = useState<'always' | 'never'>('always')
   const capture = readCapture()
-  const [perf, setPerf] = useState(false)
-  const [dpr, setDpr] = useState(1.5)
+  const [perf] = useState(() => new URLSearchParams(window.location.search).has('perf'))
+  const [dpr, setDpr] = useState(() => adaptiveDpr(quality, DPR_START_FACTOR, window.devicePixelRatio || 1))
 
-  /* eslint-disable react-hooks/set-state-in-effect -- one-time init: reads browser APIs (matchMedia, webgl2 probe) only available client-side; batched by React 18 */
   useEffect(() => {
-    const env = readJourneyEnv()
-    const tier = selectQuality(env)
-    setQuality(tier)
-    setHalfFloat(env.halfFloat)
-    setDpr(adaptiveDpr(tier, DPR_START_FACTOR, window.devicePixelRatio || 1))
-    const params = new URLSearchParams(window.location.search)
-    setPerf(params.has('perf'))
-    setReady(true)
     // Pause the WebGL render loop when the tab is backgrounded (battery/CPU).
     const onVis = () => setFrameloop(document.hidden ? 'never' : 'always')
     document.addEventListener('visibilitychange', onVis)
@@ -191,7 +182,6 @@ export default function CosmicJourney3D({ onAbandon }: { onAbandon: () => void }
     return () => {
       document.removeEventListener('visibilitychange', onVis)
     }
-  // eslint-enable react-hooks/set-state-in-effect
   }, [])
 
   const setTier = useCallback((tier: QualityTier) => {
@@ -220,10 +210,10 @@ export default function CosmicJourney3D({ onAbandon }: { onAbandon: () => void }
   }, [onAbandon])
 
   // Leaving the flight releases its context, even after a Strict Mode remount made R3F forget the canvas.
-  useEffect(() => () => releaseOnUnmount(rendererRef.current), [])
-
-  // Until the client probe runs, keep showing the server's first paint (never a black frame).
-  if (!ready) return <LoaderView progress={0.05} />
+  useEffect(() => () => {
+    releaseOnUnmount(rendererRef.current)
+    resetLoad()
+  }, [])
 
   return (
     <ScrollRig totalScrollVh={pageScrollVh(TOTAL_SCROLL_VH)}>
@@ -240,7 +230,7 @@ export default function CosmicJourney3D({ onAbandon }: { onAbandon: () => void }
             gl.toneMapping = THREE.AgXToneMapping
           }}
         >
-          <Environment quality={quality} halfFloat={halfFloat} />
+          <Environment quality={quality} halfFloat={environment.halfFloat} />
           <CameraRig />
           <SceneHost quality={quality} reducedMotion={false} />
           <Precompile />
