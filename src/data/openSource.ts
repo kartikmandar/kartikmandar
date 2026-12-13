@@ -228,6 +228,26 @@ export const OPEN_SOURCE_GROUPS: OpenSourceGroup[] = [
         links: [{ label: 'Visit Scribaula', href: 'https://scribaula.kartikmandar.com/' }],
       },
       {
+        name: 'Fitness Log',
+        role: 'Creator',
+        meta: ['MIT-licensed source'],
+        summary: 'A self-hosted workout, activity, and habit tracker with customizable routines and progress charts.',
+        highlights: ['Self-hosting instructions for Docker Compose'],
+        links: [{ label: 'Repository', href: 'https://github.com/kartikmandar/fitness-log' }],
+      },
+      {
+        name: 'Sky Watch',
+        role: 'Creator',
+        meta: ['Apache-2.0'],
+        status: 'Public beta',
+        summary: 'A self-hosted astrophotography planner that combines weather forecasts, astronomical darkness, and target visibility.',
+        highlights: ['Command-line reports for planning imaging windows'],
+        links: [
+          { label: 'Repository', href: 'https://github.com/kartikmandar/skywatch' },
+          { label: 'Beta release', href: 'https://github.com/kartikmandar/skywatch/releases/tag/v0.2.0b1' },
+        ],
+      },
+      {
         name: 'PromptPrep',
         role: 'Creator and maintainer',
         meta: ['April 2025 - Present', 'On PyPI'],

@@ -9,6 +9,8 @@ export const PROJECT_INDEX: IndexedProject[] = [
   { name: 'Enrolia', description: 'Source-cited graduate admissions guidance without university commissions. The public site and waitlist are live, and the applicant platform is in early beta.', href: 'https://enrolia.app' },
   { name: 'Merakinist Labs', description: 'A forward-deployed AI engineering lab.', href: 'https://merakinist.com' },
   { name: 'Scribaula', description: 'A self-hosted pipeline for turning classroom recordings into transcripts and verified LaTeX and PDF study notes.', href: 'https://scribaula.kartikmandar.com/' },
+  { name: 'Fitness Log', description: 'A self-hosted workout, activity, and habit tracker with customizable routines and progress charts.', href: 'https://github.com/kartikmandar/fitness-log' },
+  { name: 'Sky Watch', description: 'A self-hosted astrophotography planner for weather, astronomical darkness, and target visibility.', href: 'https://github.com/kartikmandar/skywatch' },
   { name: 'Colloquia', description: 'Local-first AI research assistant with Zotero integration, RAG via ChromaDB, and real-time voice/text LLM interaction.' },
   { name: 'Workflow Orchestrator', description: 'OpenEnv environment for training and evaluating LLM agent orchestration across DAG-based workflows.' },
   { name: 'NVIDIA Cosmos-Reason1-7B Fine-Tuning', description: 'QLoRA fine-tuning of a 7B vision-language model on RTX 3090 for soccer event detection with temporal localization.' },

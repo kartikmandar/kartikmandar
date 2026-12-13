@@ -9,7 +9,7 @@ export const talks: Talk[] = [
     "id": "radiosim-salf-xii",
     "displayOrder": 0,
     "title": "RadioSim",
-    "shortDescription": "Accepted for remote presentation. The talk covers using RadioSim to simulate visibilities for low-frequency radio interferometers.",
+    "shortDescription": "Presented remotely on how RadioSim simulates visibilities for low-frequency radio interferometers.",
     "abstract": "Using RadioSim to simulate visibilities for low-frequency radio interferometers.",
     "talkType": "presentation",
     "slug": "radiosim-salf-xii",
@@ -23,8 +23,8 @@ export const talks: Talk[] = [
     },
     "scheduling": {
       "talkDate": "2026-12-08T17:18:00.000Z",
-      "dateLabel": "8 December 2026, 10:18 MST (draft schedule)",
-      "talkStatus": "upcoming"
+      "dateLabel": "8 December 2026",
+      "talkStatus": "completed"
     }
   },
   {
