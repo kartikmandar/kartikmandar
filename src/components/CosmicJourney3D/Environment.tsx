@@ -1,7 +1,7 @@
 // src/components/CosmicJourney3D/Environment.tsx
 'use client'
 
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { Stars } from '@react-three/drei'
@@ -36,9 +36,53 @@ function mulberry32(seed: number): () => number {
   }
 }
 
+// Foreground dust exhibits parallax. It fades before crossing the near plane,
+// avoiding the screen-sized flashes of unbounded perspective point sprites.
+const dustVertex = /* glsl */ `
+  varying vec3 vLight;
+  void main() {
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    float d = max(-mv.z, 0.01);
+    vLight = color * smoothstep(3.0, 20.0, d) * (1.0 - smoothstep(190.0, 520.0, d));
+    gl_PointSize = clamp(430.0 / d, 1.5, 8.0);
+    gl_Position = projectionMatrix * mv;
+  }
+`
+const dustFragment = /* glsl */ `
+  varying vec3 vLight;
+  uniform sampler2D uGlow;
+  void main() {
+    gl_FragColor = vec4(vLight, 0.28 * texture2D(uGlow, gl_PointCoord).a);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }
+`
+
 export function Environment({ quality, halfFloat }: { quality: QualityTier; halfFloat: boolean }) {
   // The star shell travels with the camera, so it reads as infinitely far away however long the flight.
   const starsRef = useRef<THREE.Group>(null)
+  const farStars = useRef<THREE.Points>(null)
+  const sky = useRef<THREE.MeshBasicMaterial>(null)
+  // Bake the high-frequency dust offline. A missing texture leaves the two
+  // live star layers intact and never holds the loader open.
+  const small = quality === 'mobile'
+  useEffect(() => {
+    const material = sky.current
+    if (!material) return
+    let disposed = false
+    const map = new THREE.TextureLoader().load(`/media/home/star-sky${small ? '-small' : ''}.webp`, (texture) => {
+      if (disposed) return
+      texture.colorSpace = THREE.SRGBColorSpace
+      texture.wrapS = THREE.RepeatWrapping
+      material.map = texture
+      material.needsUpdate = true
+    })
+    return () => {
+      disposed = true
+      material.map = null
+      map.dispose()
+    }
+  }, [small])
   const fogRef = useRef<THREE.FogExp2>(null)
   const nebulaRef = useRef<THREE.Points>(null)
   useFrame(({ camera }) => {
@@ -46,7 +90,12 @@ export function Environment({ quality, halfFloat }: { quality: QualityTier; half
     // The first stars shine in a nearly empty sky: draw only some of the stars (they are in random order), until the hand-off.
     const f = journeyFrame
     const density = skyDensity(pathForMass(starStore.getState().mass), pathProgress(f.opening), f.handoff)
-    const field = starsRef.current?.children[0] as THREE.Points | undefined
+    if (sky.current) {
+      const gain = sky.current.map ? 0.62 * density * density : 0
+      const value = f.dt ? THREE.MathUtils.damp(sky.current.color.r, gain, 4, f.dt) : gain
+      sky.current.color.setScalar(value)
+    }
+    const field = farStars.current
     for (const points of [field, nebulaRef.current]) {
       const position = points?.geometry.getAttribute('position')
       if (points && position) points.geometry.setDrawRange(0, density >= 1 ? Infinity : Math.round(position.count * density))
@@ -55,18 +104,20 @@ export function Environment({ quality, halfFloat }: { quality: QualityTier; half
     if (fogRef.current) fogRef.current.density = THREE.MathUtils.lerp(OPENING_FOG, FLIGHT_FOG, handoffFogClear(journeyFrame.handoff))
   })
 
+  const glow = useMemo(() => ({ uGlow: { value: getGlowTexture() } }), [])
   const nebula = useMemo(() => {
     const rand = mulberry32(0xdeadbeef) // fixed seed → deterministic nebula
     const positions: number[] = []
     const colors: number[] = []
-    const palette = [new THREE.Color('#6366f1'), new THREE.Color('#a78bfa'), new THREE.Color('#22d3ee')]
+    const palette = [new THREE.Color('#97bdfa'), new THREE.Color('#ffe1b9'), new THREE.Color('#bfc6dc')]
     // Scaled with the corridor's length, so the nebula keeps its density along the flight.
     const baseCount = quality === 'mobile' ? 600 : quality === 'low' ? 1500 : 4000
     const count = Math.round(baseCount * (STATION_SPACING / 8))
     for (let i = 0; i < count; i++) {
       positions.push((rand() - 0.5) * 400, (rand() - 0.5) * 200, -rand() * NEBULA_DEPTH)
       const c = palette[i % palette.length]!
-      colors.push(c.r, c.g, c.b)
+      const power = 0.15 + 0.85 * rand() ** 3
+      colors.push(c.r * power, c.g * power, c.b * power)
     }
     const g = new THREE.BufferGeometry()
     g.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
@@ -84,10 +135,18 @@ export function Environment({ quality, halfFloat }: { quality: QualityTier; half
       <fogExp2 ref={fogRef} attach="fog" args={[PALETTE.void, FLIGHT_FOG]} />
       <ambientLight intensity={0.15} />
       <group ref={starsRef}>
-        <Stars radius={300} depth={120} count={quality === 'mobile' ? 1500 : 6000} factor={4} fade speed={0.4} />
+        <Stars ref={farStars} radius={300} depth={120} count={quality === 'mobile' ? 1500 : 6000} factor={2.2} fade speed={0.15} />
+        <mesh renderOrder={-100}>
+          <sphereGeometry args={[650, 64, 32]} />
+          <meshBasicMaterial ref={sky} color={0} side={THREE.BackSide} depthWrite={false} fog={false} />
+        </mesh>
       </group>
       <points ref={nebulaRef} geometry={nebula}>
-        <pointsMaterial map={getGlowTexture()} size={2.2} vertexColors transparent opacity={0.35} sizeAttenuation depthWrite={false} blending={THREE.AdditiveBlending} fog={false} />
+        <shaderMaterial
+          uniforms={glow}
+          vertexColors transparent depthWrite={false} blending={THREE.AdditiveBlending}
+          vertexShader={dustVertex} fragmentShader={dustFragment}
+        />
       </points>
       {quality !== 'mobile' && (
         <EffectComposer multisampling={0} frameBufferType={halfFloat ? THREE.HalfFloatType : THREE.UnsignedByteType}>

@@ -19,6 +19,15 @@ for (const file of readdirSync(pngDir).filter((name) => name.endsWith('.png'))) 
 }
 console.log(`Posters: ${Math.round(total / 1024)} kB`)
 
+// Use the hand-off sky while the GPU warms up. Keep this first request small.
+const sky = join(pngDir, 'opening-night-sky.png')
+if (existsSync(sky)) {
+  await sharp(sky)
+    .resize(1120, 560, { fit: 'cover' })
+    .webp({ quality: 70, effort: 5 })
+    .toFile(join(OUT, 'loader-backdrop.webp'))
+}
+
 // The story's share image. The art sits in the upper part of the frame, so crop from the top.
 // Skipped when only other stills were captured this time.
 const shareSource = join(pngDir, `${SHARE_IMAGE_BEAT}.png`)

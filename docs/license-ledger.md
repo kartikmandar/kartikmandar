@@ -9,7 +9,8 @@ What the site ships that someone could ask about, checked against the repo on 20
 | Gravitational-lens shader in `Beat_Lensing.tsx` | Ported from the site's own old 2D block | Owner's own | |
 | `hash13` in `shaders/chunks.ts` and `art/glsl.ts` | "Hash without Sine" pattern, Dave Hoskins | MIT | Credited in the code and the site footer |
 | `public/media/my-story/*` posters, share image, loader backdrop | Rendered from the site's own scenes | Owner's own | |
-| 3D models, HDRs, LUTs, textures in the story | None: the art is procedural | n/a | Nothing is loaded; the plan's CC0 models weren't needed |
+| `public/media/home/blackhole-*` loops and posters | Procedural Schwarzschild renderer in `scripts/home-loop/` | Owner's own | Illustrative emission, timings and colour |
+| `public/media/home/star-sky*.webp` | Procedural all-sky textures in the same renderer | Owner's own | Full and mobile resolutions |
 
 ## Audio
 | Asset | Source | License | Notes |

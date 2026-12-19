@@ -116,8 +116,8 @@ const GROUND_FRAG = /* glsl */ `
   void main() {
     vec2 p = (vUv - 0.5) * vec2(24.0, 16.0);
     float g = max(gridLine(p.x, 0.62), gridLine(p.y, 0.62));
-    float fade = smoothstep(7.5, 1.5, length(p * vec2(0.75, 1.0)));
-    float reveal = smoothstep(uReveal * 10.0, uReveal * 10.0 - 2.0, length(p));
+    float fade = 1.0 - smoothstep(1.5, 7.5, length(p * vec2(0.75, 1.0)));
+    float reveal = 1.0 - smoothstep(uReveal * 10.0 - 2.0, uReveal * 10.0, length(p));
     gl_FragColor = vec4(uColor * g * fade * reveal, 1.0);
   }
 `
@@ -267,18 +267,22 @@ export default function Beat_HeraArray({ index }: BeatSceneProps) {
 
   return (
     <group>
-      {/* Karoo plain: fine light grid expanding from the array */}
-      <mesh ref={groundRef} rotation={[-Math.PI / 2, 0, 0]} position={[0, GROUND_Y, -3]} material={groundMat} frustumCulled={false}>
-        <planeGeometry args={[24, 16]} />
-      </mesh>
+      {/* A raised view of the instrument keeps the baselines clear of the lower third. */}
+      <group position={[0, 2.18, -0.5]} rotation={[0.42, 0, 0]}>
+        {/* Karoo plain: fine light grid expanding from the array */}
+        <mesh ref={groundRef} rotation={[-Math.PI / 2, 0, 0]} position={[0, GROUND_Y, -3]} material={groundMat} frustumCulled={false}>
+          <planeGeometry args={[24, 16]} />
+        </mesh>
 
-      <instancedMesh ref={dishesRef} args={[dishGeo, dishMat, dishes.length]} frustumCulled={false} />
-      <points ref={feedsRef} geometry={feedGeo} material={feedMat} frustumCulled={false} />
+        <instancedMesh ref={dishesRef} args={[dishGeo, dishMat, dishes.length]} frustumCulled={false} />
+        <points ref={feedsRef} geometry={feedGeo} material={feedMat} frustumCulled={false} />
 
-      <LightLine ref={baselinesRef} points={baselinePoints} segments color={PALETTE.signal} intensity={GLOW.hero} width={0.014} />
+        <LightLine ref={baselinesRef} points={baselinePoints} segments color={PALETTE.signal} intensity={GLOW.hero} width={0.014} />
+      </group>
 
-      {/* The array's sky: fringes over 21-cm haze, on a dome centred on the array */}
-      <mesh ref={skyRef} position={ARRAY_CENTER} material={skyMat} frustumCulled={false}>
+      {/* Project the sky above the tilted ground plot. Keep the shader in
+          unit direction cosines so the projected fringes retain their phase. */}
+      <mesh ref={skyRef} position={ARRAY_CENTER} scale={[1, 0.72, 1]} material={skyMat} frustumCulled={false}>
         <sphereGeometry args={[SKY_RADIUS, 64, 24, 0, Math.PI * 2, 0, 1.35]} />
       </mesh>
 

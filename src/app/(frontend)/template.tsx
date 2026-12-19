@@ -22,7 +22,7 @@ export default function Template({ children }: { children: ReactNode }) {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 28 }}
+      initial={{ opacity: 0.24, y: 14 }}
       animate={{ opacity: 1, y: 0, transitionEnd: { transform: 'none' } }}
       transition={{ duration: isQuickRoute(pathname) ? ROUTE_TRANSITION.quick : ROUTE_TRANSITION.default, ease: EASE_OUT_EXPO }}
     >

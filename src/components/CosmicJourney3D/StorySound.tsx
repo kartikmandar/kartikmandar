@@ -28,7 +28,7 @@ export function StorySound() {
 
     const unsubscribe = addEffect(() => {
       const f = journeyFrame
-      const instant = f.dt > 0 ? Math.abs(f.raw - lastRaw) / f.dt / FULL_SCROLL_SPEED : 0
+      const instant = f.dt > 0 && !f.snap ? Math.abs(f.raw - lastRaw) / f.dt / FULL_SCROLL_SPEED : 0
       lastRaw = f.raw
       scrollSpeed += (instant - scrollSpeed) * Math.min(1, SPEED_SMOOTHING_PER_SECOND * f.dt)
       lastNoteAge += f.dt

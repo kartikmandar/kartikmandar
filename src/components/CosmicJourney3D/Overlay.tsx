@@ -40,6 +40,7 @@ export function Overlay() {
   const capture = readCapture()
   const [view, setView] = useState<OverlayView>({ kind: 'opening', index: 0, visible: true })
   const rootRef = useRef<HTMLDivElement>(null)
+  const shownRoot = useRef<HTMLElement | null>(null)
   const path = useStarPath()
   const lines = useMemo(() => openingLines(path), [path])
   const linesRef = useRef(lines)
@@ -48,11 +49,26 @@ export function Overlay() {
   // Watch the shared frame once per frame; commit to React only on change.
   useEffect(() => {
     let current: OverlayView = { kind: 'opening', index: 0, visible: true }
+    let previous = journeyFrame.raw
+    let skipping = false
     return addEffect(() => {
       const f = journeyFrame
+      // At several chapters per second, keep the current overlay mounted
+      // and hidden. Resume once the destination is readable. Hysteresis
+      // prevents toggling near the threshold on a trackpad.
+      const speed = f.dt && !f.snap ? Math.abs(f.raw - previous) / f.dt : 0
+      previous = f.raw
+      skipping = speed > (skipping ? 0.045 : 0.075)
+      if (skipping) {
+        if (current.visible) {
+          current = { ...current, visible: false }
+          setView(current)
+        }
+        return
+      }
       const next = overlayView({
         inOpening: f.flight <= 0,
-        openingIndex: openingLineIndex(f.opening, f.handoff > 0, linesRef.current),
+        openingIndex: f.flight <= 0 ? openingLineIndex(f.opening, f.handoff > 0, linesRef.current) : 0,
         activeIndex: f.activeIndex,
         local: f.local[f.activeIndex] ?? 0,
         lastIndex: BEATS.length - 1,
@@ -74,10 +90,15 @@ export function Overlay() {
         return
       }
       if (!view.visible) {
-        gsap.to(root, { autoAlpha: 0, filter: 'blur(8px)', y: -10, duration: 0.45, ease: 'power2.in' })
+        // Only a previously shown node can exit. A newly mounted chapter
+        // inside the travel interval must start hidden, without a flash.
+        if (shownRoot.current === root) {
+          gsap.fromTo(root, { autoAlpha: 1, y: 0 }, { autoAlpha: 0, y: -6, duration: 0.2, ease: 'power2.out' })
+        } else gsap.set(root, { autoAlpha: 0 })
         return
       }
-      gsap.set(root, { autoAlpha: 1, filter: 'blur(0px)', y: 0 })
+      shownRoot.current = root
+      gsap.set(root, { autoAlpha: 1, y: 0 })
       const targets = root.querySelectorAll<HTMLElement>('[data-split]')
       targets.forEach((el, i) => {
         SplitText.create(el, {
@@ -88,10 +109,10 @@ export function Overlay() {
           onSplit: (self) =>
             gsap.from(self.lines, {
               yPercent: 110,
-              duration: 1.0,
+              duration: 0.72,
               ease: 'expo.out',
-              stagger: 0.075,
-              delay: 0.12 + i * 0.16,
+              stagger: 0.045,
+              delay: 0.035 + i * 0.085,
             }),
         })
       })

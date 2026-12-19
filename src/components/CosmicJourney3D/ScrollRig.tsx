@@ -3,6 +3,7 @@
 
 import React, { createContext, useContext, useEffect, useRef } from 'react'
 import Lenis from 'lenis'
+import { isScrollLocked, onScrollLockChange } from '@/lib/scrollLock'
 import 'lenis/dist/lenis.css'
 import { readCapture } from './capture'
 import { progressForScroll, setLenis, setScrollTrack, steadyViewportHeight } from './scrollEngine'
@@ -54,9 +55,13 @@ export function ScrollRig({ totalScrollVh, children }: { totalScrollVh: number; 
       lenis.on('scroll', (l: Lenis) => update(l.scroll))
       setLenis(lenis)
     }
+    const lock = (locked: boolean) => locked ? lenis?.stop() : lenis?.start()
+    if (isScrollLocked()) lock(true)
+    const unsubscribe = onScrollLockChange(lock)
     update(window.scrollY)
 
     return () => {
+      unsubscribe()
       observer.disconnect()
       window.removeEventListener('resize', measure)
       root.style.scrollBehavior = previousBehavior

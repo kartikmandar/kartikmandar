@@ -66,21 +66,24 @@ export function SmoothScroll() {
 
   useEffect(() => {
     if (owned) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-
-    const lenis = new Lenis({
-      autoRaf: true,
-      smoothWheel: true,
-      syncTouch: false,
-      lerp: 0.1,
-      anchors: { offset: ANCHOR_OFFSET },
-    })
-    siteLenis = lenis
-    if (isScrollLocked()) lenis.stop()
-
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const sync = () => {
+      siteLenis?.destroy()
+      siteLenis = reduced.matches ? null : new Lenis({
+        autoRaf: true,
+        smoothWheel: true,
+        syncTouch: false,
+        lerp: 0.1,
+        anchors: { offset: ANCHOR_OFFSET },
+      })
+      if (isScrollLocked()) siteLenis?.stop()
+    }
+    sync()
+    reduced.addEventListener('change', sync)
     return () => {
-      if (siteLenis === lenis) siteLenis = null
-      lenis.destroy()
+      reduced.removeEventListener('change', sync)
+      siteLenis?.destroy()
+      siteLenis = null
     }
   }, [owned])
 

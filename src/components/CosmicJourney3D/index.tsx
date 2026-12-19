@@ -21,7 +21,7 @@ import type { QualityTier } from './types'
 import { journeyFrame, journeyStore, writeBeatProgress } from './store'
 import { flightFractionToGlobal, splitProgress, pageScrollVh, OPENING_FRACTION } from './openingScroll'
 import { readCapture, CAPTURE_SETTLE_FRAMES } from './capture'
-import { getLenis } from './scrollEngine'
+import { followProgress, getLenis, jumpRevision } from './scrollEngine'
 import { FinaleConstellation } from './FinaleConstellation'
 import { OpeningStage } from './scenes/OpeningStage'
 import { FLIGHT_SCENES, JourneyLoader, Precompile } from './JourneyLoader'
@@ -76,13 +76,17 @@ function JourneyDriver() {
     const capture = readCapture()
     journeyFrame.clock = capture.enabled ? capture.time : 0
     if (capture.enabled) installFrameGrabber()
+    let revision = jumpRevision()
     let last: number | null = null
     return addEffect((timestamp) => {
       const dt = last === null ? 0 : Math.min((timestamp - last) / 1000, 1 / 30) // clamp protects tab-return
       last = timestamp
       // Step the scroll clock first, so this frame's progress is this frame's scroll.
       getLenis()?.raf(timestamp)
-      const raw = progressRef.current
+      const snap = dt === 0 || capture.enabled || revision !== jumpRevision()
+      revision = jumpRevision()
+      journeyFrame.snap = snap
+      const raw = followProgress(journeyFrame.raw, progressRef.current, dt, snap)
       // Use flightProgress (not raw) so scenes stay in lockstep with the camera
       // and overlay, which also remap through the opening.
       const split = splitProgress(raw)
@@ -121,8 +125,9 @@ function SceneHost({ quality, reducedMotion }: { quality: QualityTier; reducedMo
     if (flight.current) flight.current.visible = journeyFrame.warmup || journeyFrame.raw >= OPENING_FRACTION
     const active = journeyFrame.activeIndex
     const local = journeyFrame.local[active] ?? 0
+    const solo = readCapture().solo
     groups.current.forEach((group, i) => {
-      if (group) group.visible = readCapture().solo ? i === active : beatVisible(i, active, local)
+      if (group) group.visible = solo ? i === active : beatVisible(i, active, local)
     })
   })
   return (
@@ -230,8 +235,8 @@ export default function CosmicJourney3D({
             gl.toneMapping = THREE.AgXToneMapping
           }}
         >
-          <Environment quality={quality} halfFloat={environment.halfFloat} />
           <CameraRig />
+          <Environment quality={quality} halfFloat={environment.halfFloat} />
           <SceneHost quality={quality} reducedMotion={false} />
           <Precompile />
           <ContextGuard onAbandon={onAbandon} />

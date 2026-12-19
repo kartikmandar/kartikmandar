@@ -109,7 +109,7 @@ export function ContentCard({
             <CardImage
               image={image}
               sizes={imageSizes ?? '(max-width: 768px) 100vw, 33vw'}
-              className="object-cover object-top opacity-60 transition duration-700 ease-out group-hover:scale-[1.03] group-hover:opacity-85"
+              className="object-cover object-top opacity-60 transition duration-700 ease-out motion-safe:group-hover:scale-[1.035] group-hover:opacity-85"
             />
             <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-background via-background/75 to-transparent" />
           </div>
@@ -127,7 +127,7 @@ export function ContentCard({
             <CardImage
               image={image}
               sizes={imageSizes ?? '(max-width: 640px) 100vw, 192px'}
-              className="object-cover transition duration-700 ease-out group-hover:scale-[1.03]"
+              className="object-cover transition duration-700 ease-out motion-safe:group-hover:scale-[1.035]"
             />
           </div>
         )}
@@ -143,7 +143,7 @@ export function ContentCard({
           <CardImage
             image={image}
             sizes={imageSizes ?? '(max-width: 768px) 100vw, 33vw'}
-            className="object-cover transition duration-700 ease-out group-hover:scale-[1.03]"
+            className="object-cover transition duration-700 ease-out motion-safe:group-hover:scale-[1.035]"
           />
         </div>
       )}

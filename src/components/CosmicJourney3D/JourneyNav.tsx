@@ -1,6 +1,8 @@
 // src/components/CosmicJourney3D/JourneyNav.tsx
 'use client'
 
+import { useChromeStore } from '@/components/SiteChrome/chromeStore'
+
 // Deep links and keyboard for the journey:
 // - the URL hash follows the beat on screen (/my-story#rri-research),
 //   and loading a link with a hash flies straight to that beat after the loader;
@@ -99,6 +101,7 @@ export function JourneyNav() {
   useEffect(() => {
     if (capture) return
     const onKey = (e: KeyboardEvent) => {
+      if (!loaded || e.defaultPrevented || useChromeStore.getState().overlay) return
       if (e.metaKey || e.ctrlKey || e.altKey || isTyping(e.target)) return
       const inOpening = journeyFrame.flight <= 0
       const i = journeyStore.getState().activeIndex
@@ -115,7 +118,7 @@ export function JourneyNav() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [capture])
+  }, [capture, loaded])
 
   return (
     <a

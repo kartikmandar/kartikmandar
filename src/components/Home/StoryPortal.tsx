@@ -23,7 +23,8 @@ export function StoryPortal() {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     event.preventDefault()
-    setOrigin({ x: event.clientX, y: event.clientY })
+    const rect = event.currentTarget.getBoundingClientRect()
+    setOrigin(event.detail ? { x: event.clientX, y: event.clientY } : { x: rect.left + 28, y: rect.top + rect.height / 2 })
   }
 
   return (
@@ -31,9 +32,9 @@ export function StoryPortal() {
       <Magnetic>
         <Link href={STORY_URL} onClick={enter} className="group inline-flex min-h-14 items-center gap-4 rounded-full pr-2 text-foreground">
           <span aria-hidden className="relative grid size-14 place-items-center">
-            <span className="absolute inset-0 animate-[spin_9s_linear_infinite] rounded-full bg-[conic-gradient(from_0deg,var(--ember),transparent_35%,var(--ember)_70%,transparent)] opacity-90 blur-[1px] transition-transform duration-500 group-hover:scale-110" />
+            <span className="absolute inset-0 motion-safe:animate-[spin_9s_linear_infinite] rounded-full bg-[conic-gradient(from_0deg,var(--ember),transparent_35%,var(--ember)_70%,transparent)] opacity-90 blur-[1px] transition-[scale,box-shadow] duration-500 motion-safe:group-hover:scale-110 group-hover:shadow-[0_0_26px_#ff97384a]" />
             <span className="absolute inset-[3px] rounded-full bg-background-deep" />
-            <span className="relative size-1.5 rounded-full bg-ember transition-transform duration-500 group-hover:scale-[2.5]" />
+            <span className="relative size-1.5 rounded-full bg-ember transition-transform duration-500 shadow-[0_0_10px_var(--ember)] motion-safe:group-hover:scale-[2.5]" />
           </span>
           <span className="font-display text-2xl italic md:text-3xl">Enter the story</span>
         </Link>

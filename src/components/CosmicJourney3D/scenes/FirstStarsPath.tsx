@@ -10,6 +10,7 @@
 // The sparse early sky is Environment's, which reads skyDensity.
 // Always mounted, so Precompile covers it; hidden unless this path is playing.
 
+import { PHOTOSPHERE_GLSL } from '../art/glsl'
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
@@ -37,6 +38,7 @@ const BODY_VERT = /* glsl */ `
 // and the oxygen burning front running out from its centre.
 const BODY_FRAG = /* glsl */ `
   ${NOISE_GLSL}
+  ${PHOTOSPHERE_GLSL}
   uniform vec3 uCamera;
   uniform vec3 uColor;
   uniform vec3 uEnvelope;
@@ -64,8 +66,8 @@ const BODY_FRAG = /* glsl */ `
     if (!inCut(p)) {
       float mu = max(dot(p, -rd), 0.0);
       // Small, fine granulation on a hot surface, and a darker limb.
-      float cells = fbm(p * 5.0 + vec3(0.0, uTime * 0.05, uTime * 0.04));
-      vec3 col = uColor * (0.88 + 0.22 * smoothstep(0.35, 0.75, cells)) * (0.45 + 0.55 * pow(mu, 0.5));
+      float flux = photosphere(p, uTime, 5.0);
+      vec3 col = uColor * mix(1.0, flux, 0.58) * (0.45 + 0.55 * pow(mu, 0.5));
       // Tone mapping whitens a hot star's colour; push it back.
       col = mix(vec3(dot(col, vec3(0.2126, 0.7152, 0.0722))), col, 2.0);
       gl_FragColor = vec4(max(col, 0.0), uOpacity);

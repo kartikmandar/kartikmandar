@@ -11,6 +11,8 @@ import type { Range } from './scrollMath'
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v))
 
 export interface JourneyFrame {
+  /** True when positioning directly, without inferring velocity. */
+  snap: boolean
   /** Raw page progress 0..1 (opening + flight). */
   raw: number
   /** Flight progress 0..1 (after the opening split). */
@@ -37,7 +39,7 @@ export interface JourneyFrame {
 
 export function createJourneyFrame(beatCount: number): JourneyFrame {
   return {
-    raw: 0, flight: 0, opening: 0, handoff: 0, warmup: false,
+    snap: true, raw: 0, flight: 0, opening: 0, handoff: 0, warmup: false,
     clock: 0, dt: 0, activeIndex: 0, local: new Float32Array(beatCount), copyTopPx: null, cameraSpeed: 0,
   }
 }

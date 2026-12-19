@@ -6,7 +6,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { useCallback, useEffect, useRef } from 'react'
 import { Magnetic } from '@/components/motion'
 import { CONTACT_EMAIL, NAV_GROUPS, SOCIAL_LINKS, isActiveUrl } from '@/constants/navigation'
@@ -17,29 +17,30 @@ import { useFocusTrap } from './useFocusTrap'
 
 const panel = {
   closed: { clipPath: 'inset(0% 0% 100% 0%)' },
-  open: { clipPath: 'inset(0% 0% 0% 0%)', transition: { duration: 0.8, ease: EASE_IN_OUT } },
-  exit: { clipPath: 'inset(0% 0% 100% 0%)', transition: { duration: 0.55, ease: EASE_IN_OUT, delay: 0.1 } },
+  open: { clipPath: 'inset(0% 0% 0% 0%)', transition: { duration: 0.56, ease: EASE_IN_OUT } },
+  exit: { clipPath: 'inset(0% 0% 100% 0%)', transition: { duration: 0.42, ease: EASE_IN_OUT } },
 }
 
 const list = {
   closed: {},
-  open: { transition: { staggerChildren: STAGGER, delayChildren: 0.32 } },
-  exit: { transition: { staggerChildren: STAGGER / 2, staggerDirection: -1 } },
+  open: { transition: { staggerChildren: STAGGER * 0.64, delayChildren: 0.16 } },
+  exit: { transition: { staggerChildren: 0.008, staggerDirection: -1 } },
 }
 
 const line = {
   closed: { y: '110%' },
-  open: { y: '0%', transition: { duration: DURATION.slow, ease: EASE_OUT_EXPO } },
-  exit: { y: '110%', transition: { duration: DURATION.fast, ease: EASE_IN_OUT } },
+  open: { y: '0%', transition: { duration: 0.72, ease: EASE_OUT_EXPO } },
+  exit: { y: '110%', transition: { duration: 0.18, ease: EASE_IN_OUT } },
 }
 
 const fade = {
   closed: { opacity: 0 },
-  open: { opacity: 1, transition: { duration: DURATION.base, delay: 0.6 } },
+  open: { opacity: 1, transition: { duration: DURATION.base, delay: 0.22 } },
   exit: { opacity: 0, transition: { duration: 0.2 } },
 }
 
 export function MenuOverlay() {
+  const reduced = useReducedMotion()
   const pathname = usePathname()
   const open = useChromeStore((state) => state.overlay === 'menu')
   const close = useChromeStore((state) => state.close)
@@ -74,10 +75,10 @@ export function MenuOverlay() {
           aria-label="Site menu"
           data-lenis-prevent
           className="fixed inset-0 z-[var(--z-menu)] overflow-y-auto bg-background-deep/[0.97] backdrop-blur-xl"
-          variants={panel}
-          initial="closed"
+          variants={reduced ? undefined : panel}
+          initial={reduced ? false : "closed"}
           animate="open"
-          exit="exit"
+          exit={reduced ? { opacity: 0, transition: { duration: 0.1 } } : "exit"}
         >
           <div className="flex min-h-full flex-col px-4 md:px-8">
             <div className="flex h-16 items-center justify-between md:h-20">
@@ -121,7 +122,7 @@ export function MenuOverlay() {
                                 aria-current={active ? 'page' : undefined}
                                 className="group flex items-baseline gap-3 py-0.5 font-display text-display-md text-foreground/90 transition-colors duration-300 hover:text-foreground"
                               >
-                                <span className="inline-block transition-transform duration-500 ease-out-expo group-hover:translate-x-2">
+                                <span className="inline-block transition-transform duration-500 ease-out-expo motion-safe:group-hover:translate-x-2">
                                   {item.label}
                                 </span>
                                 {active && <span aria-hidden className="size-2 translate-y-[-0.4em] rounded-full bg-ember" />}

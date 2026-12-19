@@ -50,3 +50,38 @@ vec3 instancedNormal(vec3 n) {
   return n;
 }
 `
+
+/** Resolved photosphere. Bounded shear keeps the lanes from aliasing after a long hold.
+ * Filter out unresolved cells at the limb and as the camera pulls back. Requires NOISE_GLSL. */
+export const PHOTOSPHERE_GLSL = /* glsl */ `
+float photosphere(vec3 n, float time, float scale) {
+  float a = 0.051 * time - n.y * n.y * 0.32 * sin(time * 0.045);
+  vec2 xz = mat2(cos(a), -sin(a), sin(a), cos(a)) * n.xz;
+  vec3 q = vec3(xz.x, n.y, xz.y) * scale;
+  float footprint = length(fwidth(q));
+  float cells = fbm(q + vec3(0.0, time * 0.04, time * 0.025));
+  float eddy = vnoise(q * 3.2 + cells * 1.8 - time * 0.055);
+  float small = vnoise(q * 10.0 + 2.4 * eddy + vec3(time * 0.08, 0.0, 0.0));
+  float lane = smoothstep(0.04, 0.23, abs(small - 0.48));
+  float granules = mix(lane - 0.52, 0.0, smoothstep(0.035, 0.12, footprint));
+  float faculae = smoothstep(0.53, 0.81, cells + 0.21 * (eddy - 0.5));
+  return 0.64 + 0.66 * smoothstep(0.24, 0.73, cells) + 0.25 * faculae + 0.36 * granules;
+}
+`
+
+/** Two overlapping parcels of gas. Each follows a circular orbit for a finite
+ * lifetime, fading to zero before its shear resets. No polar texture seam. */
+export const ORBITAL_GLSL = /* glsl */ `
+float parcel(vec2 unit, float radius, float omega, float phase) {
+  float angle = (fract(phase) - 0.5) * 7.0 * omega;
+  vec2 q = mat2(cos(angle), -sin(angle), sin(angle), cos(angle)) * unit;
+  float warp = vnoise(vec3(q * 3.0, radius * 6.0 + floor(phase) * 11.0));
+  return fbm(vec3(q * 5.2 + warp, radius * 19.0 + 1.3 * warp));
+}
+float orbitalGas(vec2 p, float r, float omega, float clock) {
+  float phase = clock / 7.0;
+  float w = 0.5 - 0.5 * cos(6.2831853 * phase);
+  float gas = mix(parcel(p/r, r, omega, phase + 0.5), parcel(p/r, r, omega, phase), w);
+  return exp(3.1 * (gas - 0.5));
+}
+`

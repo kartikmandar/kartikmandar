@@ -14,8 +14,8 @@ import * as THREE from 'three'
 import type { BeatSceneProps } from '../types'
 import { useBeat } from '../store'
 import { PALETTE, GLOW, hdr } from '../art/palette'
-import { createRimMaterial, getGlowTexture, setUniform, useDisposable } from '../art/materials'
-import { NOISE_GLSL } from '../art/glsl'
+import { getGlowTexture, setUniform, useDisposable } from '../art/materials'
+import { NOISE_GLSL, ORBITAL_GLSL, PHOTOSPHERE_GLSL } from '../art/glsl'
 import { GlowSprite } from '../art/GlowSprite'
 import { Label } from '../art/Label'
 import { ease, seeded } from '../art/anim'
@@ -43,6 +43,7 @@ const DISK_VERT = /* glsl */ `
 // turbulence; one side is Doppler-boosted; a hot rim marks the inner edge.
 const DISK_FRAG = /* glsl */ `
   ${NOISE_GLSL}
+  ${ORBITAL_GLSL}
   uniform float uTime;
   uniform float uInner;
   uniform float uOuter;
@@ -54,15 +55,13 @@ const DISK_FRAG = /* glsl */ `
   void main() {
     float r = length(vXY);
     if (r < uInner * 0.92) discard;
-    float omega = 0.55 * pow(max(r, 0.05) / uInner, -1.5);
-    float a = uTime * omega;
-    vec2 q = mat2(cos(a), -sin(a), sin(a), cos(a)) * vXY;
-    float turb = fbm(vec3(q * 3.2, uTime * 0.06));
-    float streaks = fbm(vec3(q * vec2(7.0, 7.0) / max(r, 0.2), 1.7));
+    float omega = 0.55 * pow(r / 0.55, -1.5);
+    float turb = orbitalGas(vXY, r, omega, uTime);
+    float streaks = vnoise(vec3(r * 53.0, vXY * 0.55));
     float temp = pow(uInner / r, 0.75);
     vec3 col = mix(uCool, uWarm, smoothstep(0.15, 0.55, temp));
     col = mix(col, uHot, smoothstep(0.6, 0.95, temp));
-    float lum = temp * (0.55 + 0.75 * turb) * (0.8 + 0.4 * streaks);
+    float lum = temp * (0.16 + 0.86 * turb) * (0.64 + 0.7 * streaks);
     // Doppler boost on the approaching side
     float theta = atan(vXY.y, vXY.x);
     lum *= 0.75 + 0.45 * (0.5 + 0.5 * sin(theta + 0.6));
@@ -218,10 +217,33 @@ export default function Beat_CygnusX1({ index, quality }: BeatSceneProps) {
     blending: THREE.AdditiveBlending,
   }), [streamStart, streamControl, streamEnd])
 
-  const starMat = useDisposable(() => createRimMaterial({
-    base: hdr(PALETTE.stellarBlue, 0.55),
-    rim: hdr(PALETTE.nearWhite, GLOW.hero),
-    power: 1.5,
+  const starMat = useDisposable(() => new THREE.ShaderMaterial({
+    uniforms: { uTime: { value: 0 }, uBase: { value: hdr(PALETTE.stellarBlue, 1.65) } },
+    vertexShader: /* glsl */ `
+      varying vec3 vLocal, vNormal, vView;
+      void main() {
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        vLocal = normal;
+        vNormal = normalMatrix * normal;
+        vView = -mv.xyz;
+        gl_Position = projectionMatrix * mv;
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      ${NOISE_GLSL}
+      ${PHOTOSPHERE_GLSL}
+      uniform float uTime;
+      uniform vec3 uBase;
+      varying vec3 vLocal, vNormal, vView;
+      void main() {
+        float mu = clamp(dot(normalize(vNormal), normalize(vView)), 0.0, 1.0);
+        float flux = photosphere(normalize(vLocal), uTime, 3.4);
+        vec3 col = uBase * flux * (0.28 + 0.72 * sqrt(mu));
+        gl_FragColor = vec4(col + vec3(0.46, 0.73, 1.0) * pow(1.0-mu, 5.0), 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }
+    `,
   }))
 
   useFrame(() => {
@@ -234,6 +256,7 @@ export default function Beat_CygnusX1({ index, quality }: BeatSceneProps) {
     const rinRg = R_IN_START + (R_IN_END - R_IN_START) * slide
 
     const disk = diskRef.current
+    setUniform(starRef.current, 'uTime', t)
     setUniform(disk, 'uTime', t)
     setUniform(disk, 'uInner', rinRg * RG)
     setUniform(disk, 'uOpacity', appear)
@@ -275,7 +298,7 @@ export default function Beat_CygnusX1({ index, quality }: BeatSceneProps) {
   })
 
   return (
-    <group>
+    <group position={[0, 0.88, -0.5]}>
       {/* Companion: HDE 226868, a blue supergiant */}
       <mesh ref={starRef} position={STAR} material={starMat}>
         <sphereGeometry args={[STAR_RADIUS, 48, 48]} />

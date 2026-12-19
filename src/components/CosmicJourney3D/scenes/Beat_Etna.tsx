@@ -15,6 +15,7 @@ import type { BeatSceneProps } from '../types'
 import { useBeat } from '../store'
 import { PALETTE, GLOW, hdr } from '../art/palette'
 import { createRimMaterial, getGlowTexture, setUniform, useDisposable } from '../art/materials'
+import { NOISE_GLSL } from '../art/glsl'
 import { GlowSprite } from '../art/GlowSprite'
 import { LightLine, setLineOpacity, setLineReveal, type LightLineObject } from '../art/LightLine'
 import { Label } from '../art/Label'
@@ -284,6 +285,7 @@ export default function Beat_Etna({ index, quality, reducedMotion }: BeatScenePr
   const flankRef = useRef<LightLineObject>(null)
   const crestRef = useRef<LightLineObject>(null)
   const craterRef = useRef<THREE.Sprite>(null)
+  const basaltRef = useRef<THREE.Mesh>(null)
   const plumeRef = useRef<THREE.Points>(null)
   const fireRef = useRef<THREE.Sprite>(null)
   const fireRingRef = useRef<LightLineObject>(null)
@@ -324,6 +326,39 @@ export default function Beat_Etna({ index, quality, reducedMotion }: BeatScenePr
     return m
   })
   const etnaFillGeo = useDisposable(etnaFillGeometry)
+  // Fade into the sky at the far sides and foot. The summit warms with the
+  // same slow variation as the crater, picking out ridges in the lava fields.
+  const basalt = useDisposable(() => new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: { uHeat: { value: 0 }, uPresence: { value: 0 } },
+    vertexShader: /* glsl */ `
+      varying vec2 vSlope;
+      void main() {
+        vSlope = position.xy;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      ${NOISE_GLSL}
+      uniform float uHeat, uPresence;
+      varying vec2 vSlope;
+      void main() {
+        vec2 d = vSlope - vec2(${ETNA_PEAK_X.toFixed(2)}, ${ETNA_PEAK_Y.toFixed(2)});
+        float fade = smoothstep(-4.0, -1.65, vSlope.y) * (1.0 - smoothstep(4.5, 7.4, abs(d.x)));
+        if (fade * uPresence <= 0.001) discard;
+        vec2 q = vec2(d.x / (1.1 + abs(d.y)), d.y);
+        float strata = fbm(vec3(q * vec2(17.0, 1.8), 4.6));
+        float ridges = fbm(vec3(q * vec2(50.0, 7.0), strata * 2.4));
+        float glow = exp(-1.85 * length(d * vec2(1.0, 0.78)));
+        vec3 col = vec3(0.005, 0.009, 0.018) * (0.25 + ridges * 0.65);
+        col += vec3(0.5, 0.08, 0.012) * uHeat * glow * pow(1.35 * ridges, 4.0);
+        gl_FragColor = vec4(col, fade * uPresence);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }
+    `,
+  }))
 
   const starGeo = useDisposable(() => starGeometry(starCount), [starCount])
   const starMat = useDisposable(() => new THREE.ShaderMaterial({
@@ -420,9 +455,11 @@ export default function Beat_Etna({ index, quality, reducedMotion }: BeatScenePr
     setLineOpacity(flankRef.current, ease(p, 0.34, 0.4))
     setLineReveal(crestRef.current, ease(p, 0.5, 0.66))
     setLineOpacity(crestRef.current, ease(p, 0.48, 0.52))
+    setUniform(basaltRef.current, 'uPresence', ease(p, 0.16, 0.39))
     const crater = craterRef.current
     if (crater) {
       const breathe = 0.85 + 0.15 * Math.sin(t * 0.9) * Math.sin(t * 0.37 + 0.6)
+      setUniform(basaltRef.current, 'uHeat', ease(p, 0.4, 0.66) * breathe)
       ;(crater.material as THREE.SpriteMaterial).opacity = ease(p, 0.56, 0.7) * breathe
     }
     setUniform(plumeRef.current, 'uTime', t)
@@ -463,9 +500,7 @@ export default function Beat_Etna({ index, quality, reducedMotion }: BeatScenePr
       </group>
 
       {/* Etna: dark occluding body, ember-deep flank line, hot crest */}
-      <mesh geometry={etnaFillGeo} renderOrder={-1}>
-        <meshBasicMaterial color={PALETTE.void} />
-      </mesh>
+      <mesh ref={basaltRef} geometry={etnaFillGeo} material={basalt} renderOrder={-1} />
       <LightLine ref={flankRef} points={flank} color={PALETTE.emberDeep} intensity={GLOW.base} width={0.016} opacity={0} />
       <LightLine ref={crestRef} points={crest} color={PALETTE.ember} intensity={GLOW.hero} width={0.022} opacity={0} />
       <GlowSprite ref={craterRef} position={[SUMMIT.x, SUMMIT.y + 0.04, SUMMIT.z + 0.05]} color={PALETTE.ember} intensity={1.6} size={1.1} opacity={0} />

@@ -1,5 +1,7 @@
 'use client'
 
+import { useChromeStore } from '@/components/SiteChrome/chromeStore'
+
 // The story without the 3D: framed stills that crossfade, one beat at a time.
 // No drift, grain or chromatic aberration. J / → next, K / ← previous, Esc to the end.
 
@@ -58,6 +60,7 @@ export function CalmStory({ canFly, onFlight, onTimeline }: { canFly: boolean; o
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || useChromeStore.getState().overlay) return
       const target = event.target as HTMLElement | null
       if (event.metaKey || event.ctrlKey || event.altKey || (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return
       if (event.key === 'j' || event.key === 'J' || event.key === 'ArrowRight') {

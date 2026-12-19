@@ -171,9 +171,15 @@ vec3 shellEmission(vec3 ro, vec3 rd) {
 vec3 diskSample(vec3 cp, float cr, vec3 stepDir) {
   float azimuth = atan(cp.z, cp.x);
   float omega = 1.1 * pow(cr, -1.5) * 6.2831853;     // Keplerian differential rotation
-  float ang = azimuth - omega * uTime;
-  vec2 q = vec2(cos(ang), sin(ang)) * cr;
-  float turb = 0.25 + 1.75 * pow(fbm(vec3(q * 0.9, cr * 0.35)), 2.0);
+  // Overlap finite-lived eddies. Unbounded shear turns into subpixel
+  // concentric stripes after a long hold on this shot.
+  float phase = uTime / 6.0;
+  vec2 ang = azimuth - omega * 6.0 * (fract(phase + vec2(0.5, 0.0)) - 0.5);
+  vec2 a = vec2(cos(ang.x), sin(ang.x)) * cr;
+  vec2 b = vec2(cos(ang.y), sin(ang.y)) * cr;
+  float turbulence = mix(fbm(vec3(a * 0.9, cr * 1.4)), fbm(vec3(b * 0.9, cr * 1.4)),
+                         0.5 - 0.5 * cos(6.2831853 * phase));
+  float turb = 0.18 + 1.95 * turbulence * turbulence;
 
   float tNorm = clamp(1.0 - (cr - DISK_INNER) / (DISK_OUTER - DISK_INNER), 0.0, 1.0);
   vec3 bb = blackbody(pow(tNorm, 0.75));             // T ~ r^-3/4
@@ -188,7 +194,7 @@ vec3 diskSample(vec3 cp, float cr, vec3 stepDir) {
   float edges = smoothstep(DISK_INNER, DISK_INNER + 0.35, cr)
               * (1.0 - smoothstep(DISK_OUTER - 2.5, DISK_OUTER, cr));
   float front = mix(DISK_INNER, DISK_OUTER + 2.0, uIgnition);
-  float lit = smoothstep(front + 1.0, front - 1.0, cr); // ignites inner-out (BIRTH)
+  float lit = 1.0 - smoothstep(front - 1.0, front + 1.0, cr); // ignites inner-out (BIRTH)
 
   vec3 c = bb * turb * beam * g * radial * edges * lit * 2.4;
   return capRadiance(c, DISK_CAP) * diskExposure(length(uCamPos));

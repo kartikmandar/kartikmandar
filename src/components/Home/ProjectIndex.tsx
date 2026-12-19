@@ -4,14 +4,14 @@ import { PROJECT_INDEX, type IndexedProject } from '@/data/projectIndex'
 function Row({ project }: { project: IndexedProject }) {
   const body = (
     <>
-      <h3 className="font-display text-2xl text-foreground transition-colors group-hover:text-ember md:text-3xl">
+      <h3 className="font-display text-2xl text-foreground transition-[translate,color] duration-500 ease-out-expo motion-safe:md:group-hover:translate-x-2 group-hover:text-ember md:text-3xl">
         {project.name}
-        {project.href && <ArrowUpRight aria-hidden className="ml-1.5 inline size-4 align-baseline text-muted-foreground" />}
+        {project.href && <ArrowUpRight aria-hidden className="ml-1.5 inline size-4 align-baseline text-muted-foreground transition-transform duration-500 ease-out-expo motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5" />}
       </h3>
       <p className="text-sm leading-relaxed text-muted-foreground md:pt-1.5">{project.description}</p>
     </>
   )
-  const rowClass = 'group grid gap-2 border-b border-border py-5 transition-[padding] duration-300 hover:md:pl-3 md:grid-cols-2 md:gap-8'
+  const rowClass = 'group grid gap-2 border-b border-border py-5 md:grid-cols-2 md:gap-8'
   return project.href
     ? <a href={project.href} target="_blank" rel="noopener noreferrer" className={rowClass}>{body}</a>
     : <div className={rowClass}>{body}</div>

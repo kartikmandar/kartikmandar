@@ -9,6 +9,7 @@
 // shells that the bare core lights up as a planetary nebula.
 // Always mounted, so Precompile covers it; hidden unless the Sun's path is playing.
 
+import { PHOTOSPHERE_GLSL } from '../art/glsl'
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
@@ -36,6 +37,7 @@ const BODY_VERT = /* glsl */ `
 `
 const BODY_FRAG = /* glsl */ `
   ${NOISE_GLSL}
+  ${PHOTOSPHERE_GLSL}
   uniform vec3 uColor;
   uniform float uOpacity;
   uniform float uTime;
@@ -46,8 +48,7 @@ const BODY_FRAG = /* glsl */ `
   void main() {
     float mu = max(dot(normalize(vNormal), normalize(vView)), 0.0);
     // A giant's convection cells are huge: a few dozen cover the whole star, slowly churning.
-    float cells = fbm(vObjectNormal * 2.6 + vec3(0.0, uTime * 0.04, uTime * 0.025));
-    float granules = 0.72 + 0.5 * smoothstep(0.35, 0.75, cells);
+    float granules = photosphere(normalize(vObjectNormal), uTime, 2.6);
     // Limb darkening: the edge is cooler and dimmer than the middle.
     float limb = 0.35 + 0.65 * pow(mu, 0.6);
     vec3 col = uColor * granules * limb;
@@ -76,7 +77,9 @@ const NEBULA_FRAG = /* glsl */ `
     // because AgX shows even small values as mid-grey, and six faces (front and back of three shells) stack up.
     float rim = 1.4 * pow(1.0 - facing, 4.5);
     float knots = fbm(vObjectNormal * 3.2 + uSeed * 7.0 + vec3(uTime * 0.01));
-    float filaments = 0.35 + 0.95 * smoothstep(0.3, 0.7, knots);
+    float folds = fbm(vObjectNormal * 13.0 + knots * 3.5 + uSeed);
+    float threads = 1.0 - smoothstep(0.015, 0.14, abs(folds + 0.48 * knots - 0.71));
+    float filaments = (0.18 + 1.1 * smoothstep(0.3, 0.7, knots)) * (0.54 + 1.42 * threads);
     // Shed gas glows faintly with reflected starlight, then brightly once the bare core ionizes it.
     vec3 col = mix(uDust, uGlow, uIonized) * rim * filaments * uBright;
     gl_FragColor = vec4(col, 1.0);

@@ -47,12 +47,13 @@ const BODY_FRAG = /* glsl */ `
     float mu = max(dot(normalize(vNormal), normalize(vView)), 0.0);
     // Turn the pattern about the spin axis (the disk's normal), faster near the equator.
     float lat = vLocal.y;
-    float spin = uTime * (0.06 + 0.04 * (1.0 - abs(lat)));
+    float spin = uTime * 0.093 - lat * lat * 0.76 * sin(uTime * 0.053);
     float c = cos(spin), s = sin(spin);
     vec3 q = vec3(c * vLocal.x - s * vLocal.z, lat, s * vLocal.x + c * vLocal.z);
     float bands = 0.5 + 0.5 * sin(lat * 13.0 + 2.2 * fbm(q * 2.4));
     float storms = fbm(q * vec3(5.0, 14.0, 5.0));
-    float cloud = mix(bands, storms, 0.35);
+    float wisps = fbm(q * vec3(12.0, 48.0, 12.0) + storms * 2.7 + uTime * 0.04);
+    float cloud = mix(bands, storms, 0.45) + 0.44 * (wisps - 0.5);
     // Muted bands: its own heat, not sunlight, lights the clouds, so they show less contrast than a planet's.
     vec3 col = uColor * (0.78 + 0.32 * smoothstep(0.25, 0.85, cloud)) * (0.3 + 0.7 * pow(mu, 0.7));
     // Deuterium burning deep inside: a faint warmth through the middle of the disk, never a flash.

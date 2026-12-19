@@ -14,9 +14,6 @@ import { OPENING_CENTER, openingCameraPose } from './openingCamera'
 import { pathCameraZoom, pathProgress } from './pathStage'
 import { pathForMass, starStore } from './starChoice'
 
-/** Damping rate (1/s) for the camera following the scroll. Lenis already smooths
- *  input, so this is light: it only removes residual steps. Frame-rate independent. */
-const FOLLOW_LAMBDA = 10
 /** Speed → FOV kick: scrolling fast widens the lens a little, like a warp. Capped. */
 const FOV_KICK_MAX = 9
 const FOV_PER_SPEED = 120
@@ -61,12 +58,11 @@ export function CameraRig() {
     }
   }, [])
 
-  const followU = useRef(0)
+  const previousU = useRef(0)
   const fov = useRef(60)
   const appliedView = useRef('')
   const sway = useRef({ x: 0, y: 0, targetX: 0, targetY: 0 })
   const frame = useRef<{ center: number; scale: number } | null>(null)
-  const first = useRef(true)
 
   // Pointer sway target, desktop pointers only (touch would jitter on scroll).
   useEffect(() => {
@@ -76,8 +72,13 @@ export function CameraRig() {
       state.targetX = (e.clientX / window.innerWidth - 0.5) * 2
       state.targetY = (e.clientY / window.innerHeight - 0.5) * 2
     }
+    const recenter = () => { state.targetX = state.targetY = 0 }
+    document.documentElement.addEventListener('pointerleave', recenter)
     window.addEventListener('pointermove', onMove, { passive: true })
-    return () => window.removeEventListener('pointermove', onMove)
+    return () => {
+      document.documentElement.removeEventListener('pointerleave', recenter)
+      window.removeEventListener('pointermove', onMove)
+    }
   }, [])
 
   useFrame((state) => {
@@ -85,22 +86,13 @@ export function CameraRig() {
     const f = journeyFrame
     const capture = readCapture().enabled
     // The shot schedule: travel → hold on the station → travel (cameraPath.ts).
-    const u = shotCurveT(f.flight, ranges)
-    const prevU = followU.current
-    if (capture || first.current) {
-      followU.current = u
-      first.current = false
-    } else {
-      followU.current = THREE.MathUtils.damp(followU.current, u, FOLLOW_LAMBDA, f.dt)
-    }
-    const cu = Math.max(0, Math.min(1, followU.current))
-
-    // Speed (curve units/s) widens the lens a touch; settles back at rest.
-    const speed = f.dt > 0 ? Math.abs(followU.current - prevU) / f.dt : 0
+    const cu = shotCurveT(f.flight, ranges)
+    const speed = f.snap || f.dt <= 0 ? 0 : Math.abs(cu - previousU.current) / f.dt
+    previousU.current = cu
     f.cameraSpeed = capture ? 0 : Math.min(1, (speed * FOV_PER_SPEED) / FOV_KICK_MAX)
     const fovBase = baseFov(camera.aspect)
     const fovTarget = capture ? fovBase : fovBase + Math.min(FOV_KICK_MAX, speed * FOV_PER_SPEED)
-    fov.current = capture ? fovBase : THREE.MathUtils.damp(fov.current, fovTarget, FOV_LAMBDA, f.dt)
+    fov.current = f.snap ? fovBase : THREE.MathUtils.damp(fov.current, fovTarget, FOV_LAMBDA, f.dt)
 
     const s = sway.current
     if (capture) {
@@ -131,7 +123,7 @@ export function CameraRig() {
     // A lens shift and a wider window, not a tilt or a dolly, so the composition stays the same.
     const { width, height } = state.size
     const target = portraitFrame(camera.aspect, f.copyTopPx, height)
-    if (!target || !frame.current || capture) {
+    if (!target || !frame.current || f.snap) {
       frame.current = target && { ...target }
     } else {
       frame.current.center = THREE.MathUtils.damp(frame.current.center, target.center, FRAME_LAMBDA, f.dt)

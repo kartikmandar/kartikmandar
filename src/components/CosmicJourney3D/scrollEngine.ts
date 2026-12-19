@@ -5,6 +5,17 @@
 import type Lenis from 'lenis'
 
 let lenis: Lenis | null = null
+let jump = 0
+
+/** Deep links jump once, bypassing inertia and the velocity-dependent lens. */
+export function jumpRevision(): number { return jump }
+
+/** Smooth the shared timeline before mapping it to shots, copy and geometry.
+ * Stop exactly at rest so endpoint tests and the opening hand-off stay exact. */
+export function followProgress(previous: number, target: number, dt: number, snap: boolean): number {
+  if (snap || Math.abs(target - previous) < 1e-7) return target
+  return target + (previous - target) * Math.exp(-19 * dt)
+}
 
 export function setLenis(instance: Lenis | null): void {
   lenis = instance
@@ -64,6 +75,7 @@ export function scrollToProgress(
 ): void {
   const viewport = steadyViewportHeight(window.innerWidth, window.innerHeight)
   const target = scrollForProgress(progress, viewport)
+  if (immediate) jump++
   if (lenis) {
     // Lenis caches the page height, and the page is briefly short while the 3D code
     // loads. A stale height would clamp a deep link's jump back to the top.
@@ -71,7 +83,7 @@ export function scrollToProgress(
     const distance = Math.abs(target - lenis.scroll)
     const duration = Math.min(3.2, 0.9 + distance / (viewport * 6))
     // force: also works while Lenis is stopped (e.g. a deep link applied as the loader hands over)
-    lenis.scrollTo(target, { immediate, force: true, duration, easing: (t) => 1 - Math.pow(1 - t, 4), onComplete: () => onComplete?.() })
+    lenis.scrollTo(target, { immediate, force: true, duration, easing: (t) => t * t * (3 - 2 * t), onComplete: () => onComplete?.() })
   } else {
     window.scrollTo({ top: target, behavior: immediate ? 'auto' : 'smooth' })
     onComplete?.()

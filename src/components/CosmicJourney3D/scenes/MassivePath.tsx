@@ -9,6 +9,7 @@
 // the supernova's shock running out past the camera, and the pulsar's beams.
 // Always mounted, so Precompile covers it; hidden unless this path is playing.
 
+import { PHOTOSPHERE_GLSL } from '../art/glsl'
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
@@ -38,6 +39,7 @@ const CUTAWAY_VERT = /* glsl */ `
 // colours that point by the shell its radius falls in, as a textbook cutaway.
 const CUTAWAY_FRAG = /* glsl */ `
   ${NOISE_GLSL}
+  ${PHOTOSPHERE_GLSL}
   uniform vec3 uCamera;
   uniform vec3 uColor;
   uniform float uOpacity;
@@ -80,8 +82,8 @@ const CUTAWAY_FRAG = /* glsl */ `
     if (!inCut(p)) {
       float mu = max(dot(p, -rd), 0.0);
       // A supergiant's few huge convection cells, and a darker limb.
-      float cells = fbm(p * 2.2 + vec3(0.0, uTime * 0.03, uTime * 0.02));
-      vec3 col = uColor * (0.72 + 0.5 * smoothstep(0.35, 0.75, cells)) * (0.35 + 0.65 * pow(mu, 0.6));
+      float flux = photosphere(p, uTime, 2.2);
+      vec3 col = uColor * flux * (0.35 + 0.65 * pow(mu, 0.6));
       // Tone mapping greys out a cool star's colour; push it back.
       col = mix(vec3(dot(col, vec3(0.2126, 0.7152, 0.0722))), col, 2.4);
       gl_FragColor = vec4(max(col, 0.0), uOpacity);
@@ -133,12 +135,22 @@ export const SHOCK_FRAG = /* glsl */ `
     vec2 c = vUv * 2.0 - 1.0;
     float d = length(c);
     if (d > 1.0) discard;
-    // A thin shell's light piles up toward its limb.
-    float limb = exp(-pow((d - 0.95) / 0.04, 2.0)) + 0.05 * smoothstep(0.6, 0.97, d);
-    float angle = atan(c.y, c.x);
-    float knots = fbm(vec3(cos(angle) * 3.0, sin(angle) * 3.0, d * 3.0 + uTime * 0.02));
-    float filaments = 0.35 + smoothstep(0.32, 0.72, knots);
-    gl_FragColor = vec4(uColor * limb * filaments * uBright, 1.0);
+    // A corrugated shock front. Coherent angular structure rides the
+    // expanding shell, with finer radial fingers and a dimmer interior.
+    if (d < 0.26) discard;
+    vec2 ray = c / d;
+    float knots = fbm(vec3(ray * 4.0, d * 3.0 + uTime * 0.02));
+    float folds = fbm(vec3(ray * 15.0, 7.0 * d + knots * 3.0));
+    float front = 0.91 + 0.19 * (knots - 0.47) + 0.085 * (folds - 0.46);
+    float delta = d - front;
+    float limb = exp(-delta * delta * 1040.0);
+    float interior = smoothstep(0.26, 0.76, d) * (1.0 - smoothstep(-0.2, 0.02, delta));
+    float rubble = fbm(vec3(ray * 42.0 + folds * 4.5, d * 14.0));
+    float threads = 1.0 - smoothstep(0.01, 0.11, abs(folds + 0.32 * rubble - 0.64));
+    float filaments = (0.32 + threads * 1.4) * smoothstep(0.2, 0.68, knots + 0.3 * rubble);
+    vec3 col = uColor * limb * (0.34 + filaments);
+    col += uColor * vec3(1.0, 0.5, 0.32) * interior * filaments * (0.05 + 0.52 * rubble);
+    gl_FragColor = vec4(col * uBright * (1.0 - smoothstep(0.96, 1.0, d)), 1.0);
   }
 `
 

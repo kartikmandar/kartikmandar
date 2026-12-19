@@ -34,6 +34,19 @@ export function CookieConsentBanner({ className = '' }: CookieConsentBannerProps
   const [showSettings, setShowSettings] = useState(false);
   const [preferences, setPreferences] = useState<ConsentPreferences>(DEFAULT_CONSENT_PREFERENCES);
   const [ready, setReady] = useState(false);
+  const [heroInView, setHeroInView] = useState(pathname === '/');
+
+  // On narrow screens the card would cover the name and the story link.
+  // Wait until the intro has passed. Analytics still requires explicit opt-in.
+  useEffect(() => {
+    const hero = pathname === '/' && document.querySelector('[data-home-hero]');
+    if (!hero || !showBanner) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      setHeroInView(Boolean(entry?.isIntersecting));
+    });
+    observer.observe(hero);
+    return () => observer.disconnect();
+  }, [pathname, showBanner]);
 
   useEffect(() => {
     const id = setTimeout(() => setReady(true), CARD_DELAY_MS);
@@ -50,7 +63,8 @@ export function CookieConsentBanner({ className = '' }: CookieConsentBannerProps
     setPreferences(prev => ({ ...prev, [category]: value }));
   };
 
-  const visible = ready && !isLoading && showBanner && !isStoryFlight(pathname);
+  const pastIntro = pathname !== '/' || !heroInView || showSettings;
+  const visible = pastIntro && ready && !isLoading && showBanner && !isStoryFlight(pathname);
 
   return (
     <AnimatePresence>
@@ -58,10 +72,10 @@ export function CookieConsentBanner({ className = '' }: CookieConsentBannerProps
         <motion.section
           role="region"
           aria-label="Analytics consent"
-          initial={{ opacity: 0, y: 40, scale: 0.96 }}
-          animate={{ opacity: 1, y: 0, scale: 1, transition: { type: 'spring', stiffness: 260, damping: 24 } }}
+          initial={{ opacity: 0, y: 22, scale: 0.985 }}
+          animate={{ opacity: 1, y: 0, scale: 1, transition: { type: 'spring', stiffness: 230, damping: 28 } }}
           exit={{ opacity: 0, y: 24, transition: { duration: 0.25 } }}
-          className={`fixed bottom-4 left-4 z-[var(--z-cookie)] border border-white/10 bg-popover/92 backdrop-blur-xl w-[min(22rem,calc(100vw-2rem))] rounded-2xl p-4 shadow-2xl sm:bottom-40 sm:left-auto sm:right-6 ${className}`}
+          className={`fixed bottom-4 left-4 max-h-[calc(100dvh-2rem)] overflow-y-auto z-[var(--z-cookie)] border border-white/10 bg-popover/92 backdrop-blur-xl w-[min(22rem,calc(100vw-2rem))] rounded-2xl p-4 shadow-2xl sm:bottom-24 sm:max-h-[calc(100dvh-7rem)] sm:left-auto sm:right-6 ${className}`}
         >
           <p className="mono-label mb-2 text-ember">Analytics</p>
           <p className="text-[0.8125rem] leading-relaxed text-muted-foreground">

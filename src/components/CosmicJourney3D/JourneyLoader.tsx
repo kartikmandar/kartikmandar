@@ -7,7 +7,7 @@ import { useThree } from '@react-three/fiber'
 import { useStore } from 'zustand'
 import { FIRST_VISIT_MIN_MS, REVEAL_MS, loadStore, reportLoad, SEEN_KEY } from './loader'
 import { journeyFrame } from './store'
-import { getLenis } from './scrollEngine'
+import { lockScroll } from '@/lib/scrollLock'
 import { compileScene } from './rendererLifecycle'
 import { LoaderView } from './LoaderView'
 import { beatIndexForSlug } from './navigation'
@@ -125,20 +125,7 @@ export function JourneyLoader() {
     // Scroll stays locked while loading. Once done, the lock lifts while the
     // loader still covers the screen, so a deep link can position the story
     // behind it before the reveal shows anything.
-    const root = document.documentElement
-    const previous = root.style.overflow
-    const lenis = getLenis()
-    const locked = stage === 'loading' && !done
-    if (locked) {
-      root.style.overflow = 'hidden'
-      lenis?.stop()
-    }
-    return () => {
-      if (locked) {
-        root.style.overflow = previous
-        lenis?.start()
-      }
-    }
+    if (stage === 'loading' && !done) return lockScroll()
   }, [stage, done])
 
   useEffect(() => {

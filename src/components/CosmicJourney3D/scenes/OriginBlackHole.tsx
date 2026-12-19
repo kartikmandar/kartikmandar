@@ -17,8 +17,8 @@ import { journeyFrame } from '../store'
 import { useDisposable } from '../art/materials'
 import { diskFrame } from '../art/diskFrame'
 
-/** World units per Schwarzschild radius: the disk (3–14 r_s) spans ~2 world units. */
-export const ORIGIN_BH_SCALE = 0.15
+/** World units per Schwarzschild radius: the disk (3–14 r_s) spans ~3 world units. */
+export const ORIGIN_BH_SCALE = 0.22
 /** Bounding radius in r_s: holds the disk and the inner jets. */
 const BOUND_RS = 18
 /**

@@ -10,6 +10,7 @@
 // ghosted, with a dashed outline: no red dwarf has died yet.
 // Always mounted, so Precompile covers it; hidden unless this path is playing.
 
+import { PHOTOSPHERE_GLSL } from '../art/glsl'
 import { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
@@ -34,6 +35,7 @@ const BODY_VERT = /* glsl */ `
 // cool lanes, as large as the star itself, moving all the way down to the centre.
 const BODY_FRAG = /* glsl */ `
   ${NOISE_GLSL}
+  ${PHOTOSPHERE_GLSL}
   uniform vec3 uCamera;
   uniform vec3 uColor;
   uniform vec3 uHot;
@@ -60,8 +62,8 @@ const BODY_FRAG = /* glsl */ `
     if (!inCut(p)) {
       float mu = max(dot(p, -rd), 0.0);
       // Mottled with convection cells breaking the surface, and a darker limb.
-      float cells = fbm(p * 3.4 + vec3(0.0, uTime * 0.05, uTime * 0.03));
-      vec3 col = uColor * (0.7 + 0.55 * smoothstep(0.35, 0.75, cells)) * (0.35 + 0.65 * pow(mu, 0.6));
+      float flux = photosphere(p, uTime, 3.4);
+      vec3 col = uColor * flux * (0.35 + 0.65 * pow(mu, 0.6));
       // Tone mapping greys out a cool star's colour; push it back.
       col = mix(vec3(dot(col, vec3(0.2126, 0.7152, 0.0722))), col, 2.4);
       gl_FragColor = vec4(ghosted(max(col, 0.0)), alpha);

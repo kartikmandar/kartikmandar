@@ -20,6 +20,7 @@ import { journeyFrame } from '../store'
 import { handoffPresence } from '../openingScroll'
 import { PALETTE, GLOW, hdr, setHdr } from '../art/palette'
 import { getGlowTexture, NOISE_GLSL, useDisposable } from '../art/materials'
+import { ORBITAL_GLSL } from '../art/glsl'
 import { GlowSprite } from '../art/GlowSprite'
 import { ease, limitRamp, seeded } from '../art/anim'
 import { OPENING_CENTER } from '../openingCamera'
@@ -149,7 +150,7 @@ const CLOUD_FRAG = /* glsl */ `
   }
   void main() {
     vec2 c = vUv - 0.5;
-    float mask = smoothstep(0.5, 0.18, length(c));
+    float mask = 1.0 - smoothstep(0.18, 0.5, length(c));
     // Outside the ellipse nothing is drawn: skip the noise (the costliest part of the opening).
     if (mask <= 0.0) discard;
     float d = cloudFbm(vec3(vUv * vec2(3.2, 1.8) + vSeed * 17.0, vSeed * 5.0 + uTime * 0.012));
@@ -332,6 +333,30 @@ const ENVELOPE_FRAG = /* glsl */ `
 
 // --- O4: disk and jets -------------------------------------------------------
 
+// Continuous gas between the grains, lit from the inside. Shares the
+// particles' clock, snow-line gaps and clearing fronts, including in reverse.
+const GAS_FRAG = /* glsl */ `
+  ${NOISE_GLSL}
+  ${ORBITAL_GLSL}
+  uniform float uClock, uDisk, uOpacity, uInner, uOuter, uFeed, uClear, uInnerClear, uGiants;
+  uniform vec3 uHot, uCool;
+  uniform vec2 uGaps;
+  varying vec2 vPlane;
+  void main() {
+    float r = length(vPlane);
+    float t = clamp((r-uInner)/(uOuter-uInner), 0.0, 1.0);
+    float light = uOpacity * smoothstep(0.1, 0.85, uDisk - t * 0.15);
+    light *= 1.0 - mix(uInnerClear, uClear, smoothstep(0.7, 1.1, r));
+    if (light <= 0.001 || r < uInner) discard;
+    vec2 gaps = smoothstep(vec2(0.025), vec2(0.16, 0.13), abs(r - uGaps));
+    light *= mix(1.0, gaps.x * gaps.y, uGiants);
+    light *= smoothstep(0.0, 0.05, t) * (1.0 - smoothstep(0.58, 1.0, t));
+    float gas = orbitalGas(vPlane, r, 0.55 * pow(r, -1.5), uClock);
+    vec3 col = mix(uHot, uCool, sqrt(t)) * mix(uFeed, 1.0, t);
+    gl_FragColor = vec4(col * gas * light * 0.34 / (0.45 + r*r), 1.0);
+  }
+`
+
 const DISK_VERT = /* glsl */ `
   attribute float aRadius;
   attribute float aPhase;
@@ -391,7 +416,7 @@ const DISK_FRAG = /* glsl */ `
     float dust = step(vSeed, DUST_FRACTION) * uPebbles;
     // Once the gas is gone, some of the dust stays behind as debris.
     vec3 col = gas * (1.0 - cleared) * (1.0 - gap) * (1.0 - dust) + uDustColor * dust * (1.0 - 0.8 * cleared);
-    gl_FragColor = vec4(col * a * uOpacity * (0.25 + 0.75 * vSettled), 1.0);
+    gl_FragColor = vec4(col * a * uOpacity * (0.25 + 0.48 * vSettled), 1.0);
   }
 `
 
@@ -673,7 +698,7 @@ export function OpeningStage({ quality, reducedMotion }: { quality: QualityTier;
   const diskGeo = useDisposable(() => diskGeometry(counts.disk), [counts.disk])
   const diskMat = useDisposable(() => pointsMaterial(DISK_VERT, DISK_FRAG, {
     uDisk: { value: 0 },
-    uSize: { value: 30 },
+    uSize: { value: 22 },
     uHot: { value: hdr(PALETTE.starGold, 1.6) },
     uCool: { value: hdr(PALETTE.emberDeep, 0.5) },
     uInner: { value: DISK_INNER },
@@ -687,6 +712,22 @@ export function OpeningStage({ quality, reducedMotion }: { quality: QualityTier;
     uGaps: { value: new THREE.Vector2(-1, -1) },
     uDustColor: { value: hdr(PALETTE.starGold, 0.35) },
   }, DUST_DEFINES), [])
+  const gasMat = useDisposable(() => new THREE.ShaderMaterial({
+    uniforms: diskMat.uniforms,
+    vertexShader: /* glsl */ `
+      varying vec2 vPlane;
+      void main() {
+        vPlane = position.xy;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position.x, 0.0, position.y, 1.0);
+      }
+    `,
+    fragmentShader: GAS_FRAG,
+    side: THREE.DoubleSide,
+    forceSinglePass: true,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+  }), [diskMat])
   const planetGeo = useDisposable(() => planetGeometry(), [])
   const planetMat = useDisposable(() => new THREE.ShaderMaterial({
     uniforms: { uStar: { value: new THREE.Color() }, uOpacity: { value: 1 } },
@@ -704,7 +745,7 @@ export function OpeningStage({ quality, reducedMotion }: { quality: QualityTier;
   const jetGeo = useDisposable(() => jetGeometry(counts.jets), [counts.jets])
   const jetMat = useDisposable(() => pointsMaterial(JET_VERT, JET_FRAG, {
     uJets: { value: 0 },
-    uSize: { value: 26 },
+    uSize: { value: 33 },
     uLength: { value: JET_LENGTH },
     uColor: { value: hdr(PALETTE.hydrogen, 1.2) },
   }), [])
@@ -778,10 +819,10 @@ export function OpeningStage({ quality, reducedMotion }: { quality: QualityTier;
       fragments.uHideFollowed!.value = Math.max(s.envelope, s.heat)
       fragments.uTime!.value = time
       // The followed clump's gas becomes the cocoon and disk; the field dims as the camera closes in.
-      fragments.uOpacity!.value = presence * (1 - 0.5 * s.disk)
+      fragments.uOpacity!.value = presence * (1 - 0.86 * Math.max(s.disk, s.heat))
     }
     clumpRefs.current.forEach((sprite) => {
-      if (sprite) (sprite.material as THREE.SpriteMaterial).opacity = s.collapse * presence * 0.45
+      if (sprite) (sprite.material as THREE.SpriteMaterial).opacity = s.collapse * presence * (0.45 - 0.32 * s.heat)
     })
     const envelope = uniformsOf(envelopeRef.current)
     if (envelope) {
@@ -920,6 +961,9 @@ export function OpeningStage({ quality, reducedMotion }: { quality: QualityTier;
           <sphereGeometry args={[ENVELOPE_RADIUS, 48, 32]} />
         </mesh>
         <group ref={diskGroupRef}>
+          <mesh material={gasMat} renderOrder={4}>
+            <ringGeometry args={[DISK_INNER, DISK_OUTER, 128]} />
+          </mesh>
           <points ref={diskRef} geometry={diskGeo} material={diskMat} frustumCulled={false} renderOrder={5} />
           <instancedMesh ref={planetsRef} args={[planetGeo, planetMat, MAX_WORLDS]} frustumCulled={false} visible={false} />
           <lineLoop ref={snowLineRef} geometry={snowGeo} material={snowMat} renderOrder={5} visible={false} />

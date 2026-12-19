@@ -18,16 +18,16 @@ export function FooterSky() {
       const star = document.createElement('div')
       star.className = 'star'
 
-      // Random size between 1px and 3px
-      const size = Math.random() * 2 + 1
+      // Most stars are unresolved, with a handful of brighter points.
+      const size = 0.8 + Math.random() ** 4 * 1.65
       star.style.width = `${size}px`
       star.style.height = `${size}px`
 
       star.style.left = `${Math.random() * 100}%`
       star.style.top = `${Math.random() * 100}%`
 
-      star.style.setProperty('--duration', `${Math.random() * 3 + 2}s`)
-      star.style.animationDelay = `${Math.random() * 5}s`
+      star.style.setProperty('--duration', `${Math.random() * 5 + 4}s`)
+      star.style.animationDelay = `${-Math.random() * 8}s`
 
       container.appendChild(star)
     }
@@ -37,7 +37,8 @@ export function FooterSky() {
     const container = shootingStarsRef.current
     if (!container) return
     // Respect reduced motion: the static starfield stays, the meteors don't fly.
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const stars = starsContainerRef.current
 
     // Every pending timer is tracked so leaving the screen or unmounting stops the loop.
     const timers = new Set<ReturnType<typeof setTimeout>>()
@@ -59,13 +60,14 @@ export function FooterSky() {
       const shootingStar = document.createElement('div')
       shootingStar.className = 'shooting-star'
 
-      // Start from the right side or beyond, mostly in the top half
-      shootingStar.style.left = `${Math.random() * 100 + 50}%`
-      shootingStar.style.top = `${Math.random() * 50}%`
-      shootingStar.style.width = `${Math.random() * 80 + 80}px`
-
-      // Random duration between 0.8 and 1.5 seconds
-      const duration = Math.random() * 0.7 + 0.8
+      const angle = 18 + Math.random() * 26
+      const length = 65 + Math.random() * 96
+      const duration = 0.62 + Math.random() * 0.52
+      shootingStar.style.left = `${45 + Math.random() * 55}%`
+      shootingStar.style.top = `${Math.random() * 53}%`
+      shootingStar.style.width = `${length}px`
+      shootingStar.style.setProperty('--tilt', `-${angle}deg`)
+      shootingStar.style.setProperty('--flight', `-${duration * 460}px`)
       shootingStar.style.animationDuration = `${duration}s`
 
       container.appendChild(shootingStar)
@@ -73,21 +75,28 @@ export function FooterSky() {
     }
 
     function shootingStarLoop() {
-      // Two to four shooting stars per batch
-      const count = Math.floor(Math.random() * 3) + 2
-      for (let i = 0; i < count; i++) later(createShootingStar, i * 300)
-
-      // Next batch in 0.8 to 2.8 seconds
-      later(shootingStarLoop, Math.random() * 2000 + 800)
+      createShootingStar()
+      later(shootingStarLoop, Math.random() * 4800 + 3000)
     }
 
-    const observer = new IntersectionObserver(([entry]) => {
+    let visible = false
+    const sync = () => {
       stopLoop()
-      if (entry?.isIntersecting) shootingStarLoop()
+      const running = visible && !document.hidden && !motion.matches
+      if (stars) stars.dataset.running = String(running)
+      if (running) later(shootingStarLoop, 480)
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = Boolean(entry?.isIntersecting)
+      sync()
     })
     observer.observe(container)
+    motion.addEventListener('change', sync)
+    document.addEventListener('visibilitychange', sync)
 
     return () => {
+      motion.removeEventListener('change', sync)
+      document.removeEventListener('visibilitychange', sync)
       observer.disconnect()
       stopLoop()
     }
