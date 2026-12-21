@@ -214,10 +214,10 @@ export const OPEN_SOURCE_GROUPS: OpenSourceGroup[] = [
       {
         name: 'Merakinist Labs',
         role: 'Founder',
-        meta: ['merakinist.com'],
-        summary: 'A forward-deployed AI engineering lab that builds production AI workflows, RAG systems, data pipelines and AI product features for real business operations.',
+        meta: ['labs.merakinist.com'],
+        summary: 'Privacy engineering for AI products: GDPR data-rights controls built into AI stacks, with the technical evidence a customer\'s security review asks for.',
         highlights: [],
-        links: [{ label: 'Visit Merakinist', href: 'https://merakinist.com' }],
+        links: [{ label: 'Visit Merakinist Labs', href: 'https://labs.merakinist.com' }],
       },
       {
         name: 'Scribaula',

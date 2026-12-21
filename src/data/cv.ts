@@ -117,8 +117,8 @@ export const CV_SECTIONS_AFTER: CvSection[] = [
         title: 'Founder',
         organisation: 'Merakinist Labs',
         dates: '2026 – present',
-        href: 'https://merakinist.com',
-        points: ['A forward-deployed AI engineering lab.'],
+        href: 'https://labs.merakinist.com',
+        points: ['Privacy engineering for AI products.'],
       },
       {
         title: 'Freelance AI/ML engineer',

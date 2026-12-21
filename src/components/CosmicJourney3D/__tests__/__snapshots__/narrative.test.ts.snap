@@ -243,7 +243,7 @@ exports[`narrative v2 > pins the full approved copy 1`] = `
       "act": "widening",
       "body": "To fund the next step I started freelancing as an AI engineer. My main engagement, with an Indonesian fintech lender, taught me one rule: let the model read, and let deterministic code check. That meant a bank-statement parser whose balances reconciled on every test statement, and financial-report analysis on self-hosted models with every figure cited to its page. I now run this work as Merakinist Labs.",
       "evidence": {
-        "href": "https://merakinist.com",
+        "href": "https://labs.merakinist.com",
         "label": "Merakinist Labs",
       },
       "eyebrow": "The Engineer",

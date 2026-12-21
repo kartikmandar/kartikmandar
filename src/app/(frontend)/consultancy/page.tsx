@@ -69,11 +69,11 @@ export default function ConsultancyPage() {
 
         <PageHeader
           title="Consultancy"
-          lead="I build AI systems and scientific software through Merakinist Labs, my forward-deployed AI engineering lab, and as a Top Rated Plus freelancer on Upwork."
+          lead="I build AI systems and scientific software through Merakinist Labs, my privacy engineering firm for AI products, and as a Top Rated Plus freelancer on Upwork."
         />
 
         <div className="mb-16 flex flex-wrap gap-2">
-          <CardAction href="https://merakinist.com/" primary>Visit Merakinist Labs</CardAction>
+          <CardAction href="https://labs.merakinist.com/" primary>Visit Merakinist Labs</CardAction>
           <CardAction href="https://www.upwork.com/freelancers/kartikmandar?mp_source=share">View my Upwork profile</CardAction>
         </div>
 

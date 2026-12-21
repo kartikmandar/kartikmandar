@@ -117,7 +117,7 @@ export const NARRATIVE: readonly NarrativeBeat[] = [
   { id: 'engineer-section', act: 'widening', eyebrow: 'The Engineer', headline: "Systems That Can't Make Things Up",
     body: 'To fund the next step I started freelancing as an AI engineer. My main engagement, with an Indonesian fintech lender, taught me one rule: let the model read, and let deterministic code check. That meant a bank-statement parser whose balances reconciled on every test statement, and financial-report analysis on self-hosted models with every figure cited to its page. I now run this work as Merakinist Labs.',
     hud: '2025–26 · SELF-HOSTED · MODEL READS, CODE CHECKS',
-    evidence: { label: 'Merakinist Labs', href: 'https://merakinist.com' } },
+    evidence: { label: 'Merakinist Labs', href: 'https://labs.merakinist.com' } },
   { id: 'enrolia-section', act: 'widening', eyebrow: 'The Founder', headline: 'The Honest Consultant',
     body: 'Applying abroad, I saw how much admissions consulting runs on commissions and vague promises. So with Aryan Mishra, a fellow IISER Bhopal alum, I co-founded Enrolia: the honest consultant for graduate applicants, with no university commissions and every claim sourced. We went through YC Startup School and opened a free beta cohort in June 2026. I build the engineering side, and much of it is still being built.',
     hud: 'JUN 2026 · ENROLIA BETA',

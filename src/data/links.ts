@@ -92,9 +92,9 @@ export const LINKS: LinkItem[] = [
   },
   {
     id: 'merakinist',
-    label: 'Merakinist',
-    description: 'My agency',
-    href: 'https://merakinist.com',
+    label: 'Merakinist Labs',
+    description: 'Privacy engineering for AI products',
+    href: 'https://labs.merakinist.com',
     category: 'professional',
     icon: { kind: 'lucide', name: 'Sparkles' },
   },
