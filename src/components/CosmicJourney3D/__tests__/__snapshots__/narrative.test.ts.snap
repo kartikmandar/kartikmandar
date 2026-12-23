@@ -161,7 +161,7 @@ exports[`narrative v2 > pins the full approved copy 1`] = `
     },
     {
       "act": "ignition",
-      "body": "Back at RRI I worked on fftvis, a fast visibility simulator built by HERA collaborators, helping refactor it into a cleaner, modular package. It became my first co-authored paper, published in RAS Techniques & Instruments. I also joined the SKA India workshop at IIT Indore and the Dunlap summer school in Toronto, which I attended remotely.",
+      "body": "Back at RRI I worked on fftvis, a fast visibility simulator built by HERA collaborators, helping refactor it into a cleaner, modular package. It became my first co-authored paper, published in RAS Techniques & Instruments. I also joined the SKA India workshop at IIT Indore, and was selected with full funding for the Dunlap summer school in Toronto, though I was unable to attend.",
       "evidence": {
         "href": "https://arxiv.org/abs/2506.02130",
         "label": "arXiv:2506.02130",

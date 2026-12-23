@@ -155,7 +155,7 @@ export const CV_SECTIONS_AFTER: CvSection[] = [
       { title: '44th Annual Meeting of the Astronomical Society of India', organisation: 'IIT Guwahati', dates: 'May 2026' },
       { title: 'GBT Remote Observer Training', organisation: 'Green Bank Observatory', dates: 'Nov 2025' },
       { title: 'ZTF Summer School', organisation: 'Caltech (remote)', dates: '2025' },
-      { title: 'Dunlap Institute Summer School', organisation: 'University of Toronto (remote)', dates: 'Jul 2025' },
+      { title: 'Dunlap Institute Summer School', organisation: 'University of Toronto (selected with full tuition waiver and travel grant; unable to attend due to visa delay)', dates: 'Jul 2025' },
       { title: 'SKA India Training Workshop', organisation: 'IIT Indore', dates: 'Jul 2025' },
     ],
   },

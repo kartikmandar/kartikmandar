@@ -86,7 +86,7 @@ export const NARRATIVE: readonly NarrativeBeat[] = [
     hud: '2025 · ML4SCI · RUBIN / LSST',
     evidence: { label: 'RIPPLe', href: 'https://github.com/kartikmandar/RIPPLe' } },
   { id: 'publication-section', act: 'ignition', eyebrow: 'Third RRI Stint', headline: 'First Publication & New Horizons',
-    body: 'Back at RRI I worked on fftvis, a fast visibility simulator built by HERA collaborators, helping refactor it into a cleaner, modular package. It became my first co-authored paper, published in RAS Techniques & Instruments. I also joined the SKA India workshop at IIT Indore and the Dunlap summer school in Toronto, which I attended remotely.',
+    body: 'Back at RRI I worked on fftvis, a fast visibility simulator built by HERA collaborators, helping refactor it into a cleaner, modular package. It became my first co-authored paper, published in RAS Techniques & Instruments. I also joined the SKA India workshop at IIT Indore, and was selected with full funding for the Dunlap summer school in Toronto, though I was unable to attend.',
     hud: '2025 · RASTI 4, rzaf056',
     evidence: { label: 'arXiv:2506.02130', href: 'https://arxiv.org/abs/2506.02130' } },
   { id: 'cygnus-publication-section', act: 'ignition', eyebrow: 'Second Publication & Some Training', headline: 'Cygnus X-1 in ApJ & ZTF Summer School',
