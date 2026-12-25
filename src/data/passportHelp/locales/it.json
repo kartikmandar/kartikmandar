@@ -1,0 +1,59 @@
+{
+  "page": {
+    "title": "Aiuto con i moduli per il passaporto indiano",
+    "intro": "Sono Kartik e vivo a Catania. Se il modulo online non è chiaro, lo compilo insieme a te e controllo i tuoi documenti prima che tu vada in ambasciata o a una giornata consolare.",
+    "price": "Chiedo €10 a modulo, per il mio tempo. Le tasse consolari sono a parte e le paghi tu direttamente.",
+    "disclaimer": "Non faccio parte dell’ambasciata né del Governo indiano. Non posso velocizzare una pratica né garantirne l’esito.",
+    "needHeading": "Di cosa hai bisogno?",
+    "needIntro": "Il pulsante apre WhatsApp con le mie domande già scritte, in inglese e hindi. Scrivi le risposte in inglese e invia, poi allega i documenti nella chat.",
+    "start": "Inizia su WhatsApp",
+    "documents": "Documenti necessari",
+    "inPerson": "Porta gli originali all’appuntamento. Devi andare di persona e, per un minore, devono esserci entrambi i genitori.",
+    "noteHeading": "Hai ancora dubbi? Lascia un breve messaggio",
+    "noteIntro": "Ti rispondo e vediamo insieme il resto.",
+    "name": "Il tuo nome",
+    "phone": "Telefono",
+    "service": "Di cosa hai bisogno?",
+    "choose": "Scegli",
+    "other": "Altro",
+    "city": "Città (facoltativo)",
+    "time": "Quando possiamo sentirci (facoltativo)",
+    "timeExample": "Per esempio, sabato pomeriggio",
+    "sendWhatsApp": "Invia su WhatsApp",
+    "sendEmail": "Invia per email",
+    "sendHint": "Si apre WhatsApp o la tua app di posta con il messaggio già scritto. Mi arriva solo quando premi invia da lì.",
+    "paperHeading": "Preferisci la carta?",
+    "paperIntro": "Questo modulo è in inglese e hindi. Stampalo, compilalo in inglese in stampatello maiuscolo e portalo con i tuoi documenti.",
+    "paperLink": "Modulo con i tuoi dati (PDF, 2 pagine)",
+    "privacyHeading": "I tuoi documenti",
+    "privacy": [
+      "Li uso solo per il tuo modulo e li cancello quando abbiamo finito.",
+      "Non mandarmi mai una password o un codice di accesso. Li inserisci tu.",
+      "Controlli tu ogni dato e invii tu il modulo.",
+      "Mentre ti aiuto potrei usare uno strumento di intelligenza artificiale. Se preferisci di no, dimmelo.",
+      "Questa pagina non ti traccia e non salva quello che scrivi."
+    ],
+    "email": "Email"
+  },
+  "services": {
+    "renewal": { "title": "Rinnovo del passaporto", "summary": "Scaduto, in scadenza, pieno, danneggiato o smarrito." },
+    "child": { "title": "Passaporto per un minore", "summary": "Primo passaporto o rinnovo per chi ha meno di 18 anni." },
+    "pcc": { "title": "Certificato penale indiano (PCC)", "summary": "Per un visto, un lavoro, la residenza o la cittadinanza." },
+    "surrender": { "title": "Restituzione del passaporto indiano", "summary": "Dopo aver preso la cittadinanza italiana o un’altra." }
+  },
+  "documents": {
+    "passport": "Passaporto attuale: la pagina con la foto e l’ultima pagina",
+    "permesso": "Permesso di soggiorno",
+    "residence": "Certificato di residenza (di meno di 6 mesi) o una bolletta",
+    "photo": "Fototessera in formato JPG e la tua firma su un foglio bianco",
+    "policeReport": "In caso di smarrimento o danno: denuncia con traduzione",
+    "nameProof": "Se cambia il tuo nome o il coniuge: certificato di matrimonio o altra prova",
+    "parentPassports": "Passaporti e permessi di soggiorno di entrambi i genitori",
+    "childPassport": "Passaporto e permesso di soggiorno attuali del minore, se li ha",
+    "birthCertificate": "Per un neonato: certificato di nascita del Comune, con traduzione in inglese",
+    "childPhoto": "Foto del minore in formato JPG, e firma o impronta del pollice",
+    "indianPassport": "Passaporto indiano: la pagina con la foto e l’ultima pagina",
+    "newPassport": "Passaporto italiano (o l’altro nuovo passaporto)",
+    "decree": "Decreto di cittadinanza con traduzione in inglese"
+  }
+}

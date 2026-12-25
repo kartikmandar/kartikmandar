@@ -1,0 +1,71 @@
+{
+  "page": {
+    "title": "Help with Indian passport forms",
+    "intro": "I’m Kartik, and I live in Catania. If the online form is confusing, I’ll fill it in with you and check your documents before you go to the embassy or a consular camp.",
+    "price": "I ask for €10 per form, for my time. Government fees are separate, and you pay those yourself.",
+    "disclaimer": "I’m not part of the embassy or the Government of India. I can’t speed up an application or promise a result.",
+    "needHeading": "What do you need?",
+    "needIntro": "The button opens WhatsApp with my questions already written, in English and Hindi. Write your answers in English and send, then attach your documents in the chat.",
+    "start": "Start on WhatsApp",
+    "documents": "Documents you need",
+    "inPerson": "Bring the originals to your appointment. You have to go in person, and a child needs both parents there.",
+    "noteHeading": "Not sure yet? Leave a short note",
+    "noteIntro": "I’ll reply and we can sort out the rest together.",
+    "name": "Your name",
+    "phone": "Phone",
+    "service": "What do you need?",
+    "choose": "Choose one",
+    "other": "Something else",
+    "city": "City (optional)",
+    "time": "Good time to talk (optional)",
+    "timeExample": "For example, Saturday afternoon",
+    "sendWhatsApp": "Send on WhatsApp",
+    "sendEmail": "Send by email",
+    "sendHint": "This opens WhatsApp or your email app with the note written. It reaches me once you press send there.",
+    "paperHeading": "Prefer paper?",
+    "paperIntro": "This form is in English and Hindi. Print it, fill it in using English capital letters, and bring it with your documents.",
+    "paperLink": "Details form (PDF, 2 pages)",
+    "privacyHeading": "Your documents",
+    "privacy": [
+      "I use them only for your form, and delete them when it’s done.",
+      "Never send me a password or a login code. You type those yourself.",
+      "You check every detail and submit the form yourself.",
+      "I may use an AI tool while helping. Tell me if you’d rather I didn’t.",
+      "This page doesn’t track you or save what you type."
+    ],
+    "email": "Email"
+  },
+  "services": {
+    "renewal": {
+      "title": "Renew a passport",
+      "summary": "Expired, about to expire, full, damaged or lost."
+    },
+    "child": {
+      "title": "A child’s passport",
+      "summary": "First passport or renewal for anyone under 18."
+    },
+    "pcc": {
+      "title": "Police clearance (PCC)",
+      "summary": "For a visa, a job, residence or citizenship."
+    },
+    "surrender": {
+      "title": "Surrender an Indian passport",
+      "summary": "After taking Italian or another nationality."
+    }
+  },
+  "documents": {
+    "passport": "Current passport: the photo page and the last page",
+    "permesso": "Permesso di soggiorno",
+    "residence": "Residence certificate (less than 6 months old) or a utility bill",
+    "photo": "Passport photo as a JPG file, and your signature on white paper",
+    "policeReport": "If lost or damaged: police report with translation",
+    "nameProof": "If your name or spouse changes: marriage certificate or other proof",
+    "parentPassports": "Both parents’ passports and permessi",
+    "childPassport": "Child’s current passport and permesso, if any",
+    "birthCertificate": "For a newborn: birth certificate from the Comune, with English translation",
+    "childPhoto": "Child’s photo as a JPG file, and signature or thumbprint",
+    "indianPassport": "Indian passport: the photo page and the last page",
+    "newPassport": "Italian (or other new) passport",
+    "decree": "Citizenship decree with English translation"
+  }
+}
