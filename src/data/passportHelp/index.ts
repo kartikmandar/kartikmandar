@@ -65,6 +65,37 @@ export const HELP_SERVICES: HelpService[] = [
   },
 ]
 
+/** The portal's rarer forms, listed after the common ones. */
+export const OTHER_SERVICES: HelpService[] = [
+  {
+    id: 'emergency',
+    questions: ['passportStatus', 'travel', 'name', 'birth', 'parents', 'work', ...ADDRESSES, 'emergency', 'email'],
+    documents: ['nationalityProof', 'travelReason', 'ticket', 'permesso', 'italianPoliceReport', 'photo'],
+  },
+  {
+    id: 'appointment',
+    questions: ['appointmentAction', 'appointmentFor', 'name', 'birth', 'dates', 'email'],
+    documents: ['applicationForm'],
+  },
+  {
+    id: 'gep',
+    questions: ['gepDate', 'name', 'birth', 'parents', 'spouse', 'work', ...ADDRESSES, 'email'],
+    documents: ['passport', 'gepLetter', 'panCard', 'residence', 'photo'],
+  },
+  {
+    id: 'identity',
+    questions: ['firstOrRenewal', 'name', 'birth', 'parents', 'spouse', 'origin', 'looks', 'stayInIndia', 'work', 'visits', ...ADDRESSES, 'emergency', 'email'],
+    documents: ['identityCertificate', 'registrationCertificate', 'permesso', 'residence', 'photo'],
+  },
+  {
+    id: 'diplomatic',
+    questions: ['officialType', 'name', 'birth', 'parents', 'spouse', 'organisation', 'visits', ...ADDRESSES, 'email'],
+    documents: ['officialPassport', 'passport', 'photo'],
+  },
+]
+
+export const ALL_SERVICES = [...HELP_SERVICES, ...OTHER_SERVICES]
+
 const serviceName = (id: ServiceId): Bilingual => [en.services[id].title, hi.services[id].title]
 
 export function buildServiceMessage(service: HelpService): string {

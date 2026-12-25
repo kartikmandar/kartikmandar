@@ -4,15 +4,19 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
 import {
+  ALL_SERVICES,
   HELP_EMAIL,
   HELP_SERVICES,
   HELP_WHATSAPP,
   HELP_WHATSAPP_LABEL,
   LANGUAGES,
+  OTHER_SERVICES,
   buildServiceMessage,
   isLanguage,
   languagePath,
   whatsAppUrl,
+  type HelpCopy,
+  type HelpService,
   type Language,
 } from '@/data/passportHelp'
 import { cn } from '@/utilities/ui'
@@ -43,15 +47,61 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 const LINK =
   'break-words text-foreground underline decoration-ember underline-offset-4 transition-colors hover:text-ember'
 
+function ServiceList({
+  services,
+  copy,
+  titleClass,
+}: {
+  services: HelpService[]
+  copy: HelpCopy
+  titleClass: string
+}) {
+  return (
+    <ul className="mt-6 border-b border-border">
+      {services.map((service) => {
+        const { title, summary } = copy.services[service.id]
+        return (
+          <li key={service.id} className="border-t border-border py-6">
+            <h3 className={titleClass}>{title}</h3>
+            <p className="mt-1 leading-relaxed text-muted-foreground">{summary}</p>
+            <a
+              href={whatsAppUrl(buildServiceMessage(service))}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${copy.page.start}: ${title}`}
+              className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-sm bg-primary px-5 py-2 text-center font-medium text-primary-foreground transition-colors hover:bg-ember sm:w-auto"
+            >
+              {copy.page.start}
+              <ArrowUpRight aria-hidden className="size-4 shrink-0" />
+            </a>
+            <details className="mt-3">
+              <summary className="w-fit cursor-pointer py-2 text-sm text-foreground hover:text-ember">
+                {copy.page.documents}
+              </summary>
+              <ul className="mt-1 list-disc space-y-1 pl-5 text-sm leading-relaxed text-muted-foreground">
+                {service.documents.map((id) => (
+                  <li key={id}>{copy.documents[id]}</li>
+                ))}
+              </ul>
+            </details>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
 export default async function PassportHelpPage(props: Props) {
   const language = await readLanguage(props)
-  const { page, services, documents } = LANGUAGES[language].copy
+  const { copy } = LANGUAGES[language]
+  const { page, services } = copy
 
   // The display serif only covers Latin, and Indian scripts need room above and below the line.
   const latin = language === 'en' || language === 'it'
   const heading = (size: string) =>
     cn('text-foreground', size, latin ? 'font-display' : 'font-semibold leading-snug')
   const h2 = heading(latin ? 'text-display-md' : 'text-2xl')
+  const shared = { copy, titleClass: heading(latin ? 'text-2xl' : 'text-xl') }
 
   return (
     <main lang={language} className="mx-auto w-full max-w-2xl px-5 pb-20 pt-8 sm:pt-12">
@@ -90,38 +140,16 @@ export default async function PassportHelpPage(props: Props) {
           {page.needHeading}
         </h2>
         <p className="mt-2 leading-relaxed text-muted-foreground">{page.needIntro}</p>
-        <ul className="mt-6 border-b border-border">
-          {HELP_SERVICES.map((service) => {
-            const { title, summary } = services[service.id]
-            return (
-              <li key={service.id} className="border-t border-border py-6">
-                <h3 className={heading(latin ? 'text-2xl' : 'text-xl')}>{title}</h3>
-                <p className="mt-1 leading-relaxed text-muted-foreground">{summary}</p>
-                <a
-                  href={whatsAppUrl(buildServiceMessage(service))}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`${page.start}: ${title}`}
-                  className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-sm bg-primary px-5 py-2 text-center font-medium text-primary-foreground transition-colors hover:bg-ember sm:w-auto"
-                >
-                  {page.start}
-                  <ArrowUpRight aria-hidden className="size-4 shrink-0" />
-                </a>
-                <details className="mt-3">
-                  <summary className="w-fit cursor-pointer py-2 text-sm text-foreground hover:text-ember">
-                    {page.documents}
-                  </summary>
-                  <ul className="mt-1 list-disc space-y-1 pl-5 text-sm leading-relaxed text-muted-foreground">
-                    {service.documents.map((id) => (
-                      <li key={id}>{documents[id]}</li>
-                    ))}
-                  </ul>
-                </details>
-              </li>
-            )
-          })}
-        </ul>
+        <ServiceList services={HELP_SERVICES} {...shared} />
         <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{page.inPerson}</p>
+      </section>
+
+      <section aria-labelledby="other-forms" className="mt-14">
+        <h2 id="other-forms" className={h2}>
+          {page.otherFormsHeading}
+        </h2>
+        <p className="mt-2 leading-relaxed text-muted-foreground">{page.otherFormsIntro}</p>
+        <ServiceList services={OTHER_SERVICES} {...shared} />
       </section>
 
       <section aria-labelledby="short-form" className="mt-14">
@@ -131,7 +159,7 @@ export default async function PassportHelpPage(props: Props) {
         <p className="mt-2 leading-relaxed text-muted-foreground">{page.noteIntro}</p>
         <ShortForm
           copy={page}
-          services={HELP_SERVICES.map(({ id }) => ({ id, title: services[id].title }))}
+          services={ALL_SERVICES.map(({ id }) => ({ id, title: services[id].title }))}
         />
       </section>
 

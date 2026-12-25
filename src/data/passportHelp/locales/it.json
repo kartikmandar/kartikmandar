@@ -33,13 +33,47 @@
       "Mentre ti aiuto potrei usare uno strumento di intelligenza artificiale. Se preferisci di no, dimmelo.",
       "Questa pagina non ti traccia e non salva quello che scrivi."
     ],
-    "email": "Email"
+    "email": "Email",
+    "otherFormsHeading": "Altri moduli",
+    "otherFormsIntro": "Sono più rari. Prima di iniziare controlliamo insieme quali documenti servono."
   },
   "services": {
-    "renewal": { "title": "Rinnovo del passaporto", "summary": "Scaduto, in scadenza, pieno, danneggiato o smarrito." },
-    "child": { "title": "Passaporto per un minore", "summary": "Primo passaporto o rinnovo per chi ha meno di 18 anni." },
-    "pcc": { "title": "Certificato penale indiano (PCC)", "summary": "Per un visto, un lavoro, la residenza o la cittadinanza." },
-    "surrender": { "title": "Restituzione del passaporto indiano", "summary": "Dopo aver preso la cittadinanza italiana o un’altra." }
+    "renewal": {
+      "title": "Rinnovo del passaporto",
+      "summary": "Scaduto, in scadenza, pieno, danneggiato o smarrito."
+    },
+    "child": {
+      "title": "Passaporto per un minore",
+      "summary": "Primo passaporto o rinnovo per chi ha meno di 18 anni."
+    },
+    "pcc": {
+      "title": "Certificato penale indiano (PCC)",
+      "summary": "Per un visto, un lavoro, la residenza o la cittadinanza."
+    },
+    "surrender": {
+      "title": "Restituzione del passaporto indiano",
+      "summary": "Dopo aver preso la cittadinanza italiana o un’altra."
+    },
+    "emergency": {
+      "title": "Emergency Certificate",
+      "summary": "Per un viaggio di sola andata verso l’India senza un passaporto valido. Contatta prima l’ambasciata, perché decide lei."
+    },
+    "gep": {
+      "title": "Verifica per Global Entry (GEP)",
+      "summary": "Per gli indiani che hanno fatto domanda per il programma statunitense Global Entry."
+    },
+    "identity": {
+      "title": "Identity Certificate",
+      "summary": "Il libretto giallo per rifugiati tibetani e persone senza cittadinanza provenienti dall’India. Di solito non si può rinnovare dall’estero, quindi prima verifichiamo."
+    },
+    "diplomatic": {
+      "title": "Passaporto diplomatico o ufficiale",
+      "summary": "Per chi è stato mandato all’estero in servizio dal Governo indiano."
+    },
+    "appointment": {
+      "title": "Prenotare un appuntamento",
+      "summary": "Per prenotare, spostare o annullare l’appuntamento. Puoi spostarlo o annullarlo una sola volta."
+    }
   },
   "documents": {
     "passport": "Passaporto attuale: la pagina con la foto e l’ultima pagina",
@@ -54,6 +88,16 @@
     "childPhoto": "Foto del minore in formato JPG, e firma o impronta del pollice",
     "indianPassport": "Passaporto indiano: la pagina con la foto e l’ultima pagina",
     "newPassport": "Passaporto italiano (o l’altro nuovo passaporto)",
-    "decree": "Decreto di cittadinanza con traduzione in inglese"
+    "decree": "Decreto di cittadinanza con traduzione in inglese",
+    "nationalityProof": "Copia del passaporto, o un altro documento che dimostri che sei indiano",
+    "travelReason": "Prova del motivo del viaggio",
+    "ticket": "Biglietto aereo confermato per l’India",
+    "italianPoliceReport": "Se hai perso il passaporto: denuncia fatta in Italia, con traduzione in inglese",
+    "gepLetter": "La tua domanda Global Entry, con numero e data",
+    "panCard": "Tessera PAN",
+    "identityCertificate": "Identity Certificate, se ce l’hai",
+    "registrationCertificate": "Registration Certificate (RC)",
+    "officialPassport": "Passaporto diplomatico o ufficiale attuale, se ce l’hai",
+    "applicationForm": "Il tuo modulo di domanda, se è pronto"
   }
 }

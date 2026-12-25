@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  HELP_SERVICES,
+  ALL_SERVICES,
   LANGUAGES,
   buildServiceMessage,
   buildShortFormMessage,
@@ -52,7 +52,12 @@ describe('languages', () => {
 })
 
 describe('messages', () => {
-  it.each(HELP_SERVICES)('$id asks everything in English and Hindi', (service) => {
+  it('offers every service exactly once', () => {
+    const ids = ALL_SERVICES.map(({ id }) => id)
+    expect([...ids].sort()).toEqual(Object.keys(LANGUAGES.en.copy.services).sort())
+  })
+
+  it.each(ALL_SERVICES)('$id asks everything in English and Hindi', (service) => {
     const message = buildServiceMessage(service)
     const url = new URL(whatsAppUrl(message))
     expect(url.searchParams.get('text')).toBe(message)

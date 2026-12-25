@@ -52,6 +52,18 @@ export const QUESTIONS = {
     'Married? If yes, name and nationality of husband or wife',
     'शादीशुदा? अगर हाँ, तो पति या पत्नी का नाम और नागरिकता',
   ],
+  passportStatus: ['What happened to your passport (lost, expired, damaged)', 'पासपोर्ट का क्या हुआ (खो गया, तारीख़ ख़त्म, ख़राब)'],
+  travel: ['Why and when you need to travel to India', 'भारत क्यों और कब जाना है'],
+  gepDate: ['Date of your Global Entry application', 'Global Entry आवेदन की तारीख़'],
+  origin: ['Country of origin', 'मूल देश'],
+  looks: ['Height, eye colour, hair colour', 'क़द, आँखों का रंग, बालों का रंग'],
+  stayInIndia: ['How long you lived in India', 'भारत में कितने साल रहे'],
+  visits: ['Countries you will visit, and why', 'किन देशों में जाना है और क्यों'],
+  officialType: ['Diplomatic or official? First or renewal?', 'डिप्लोमैटिक या ऑफ़िशियल? पहला या रिन्यू?'],
+  organisation: ['Job and organisation', 'पद और दफ़्तर का नाम'],
+  appointmentFor: ['What the appointment is for', 'अपॉइंटमेंट किस काम के लिए है'],
+  appointmentAction: ['Book, change or cancel?', 'बुक करना है, बदलना है या रद्द करना है?'],
+  dates: ['Dates and times that suit you', 'आपके लिए सही तारीख़ें और समय'],
 } satisfies Record<string, Bilingual>
 
 export type QuestionId = keyof typeof QUESTIONS

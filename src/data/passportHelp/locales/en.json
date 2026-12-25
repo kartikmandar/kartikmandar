@@ -33,7 +33,9 @@
       "I may use an AI tool while helping. Tell me if you’d rather I didn’t.",
       "This page doesn’t track you or save what you type."
     ],
-    "email": "Email"
+    "email": "Email",
+    "otherFormsHeading": "Other forms",
+    "otherFormsIntro": "These are rarer. I’ll confirm the documents with you before we start."
   },
   "services": {
     "renewal": {
@@ -51,6 +53,26 @@
     "surrender": {
       "title": "Surrender an Indian passport",
       "summary": "After taking Italian or another nationality."
+    },
+    "emergency": {
+      "title": "Emergency Certificate",
+      "summary": "A one-way trip to India without a valid passport. Contact the embassy first, because they decide."
+    },
+    "gep": {
+      "title": "Global Entry (GEP) check",
+      "summary": "For Indians who applied to the US Global Entry programme."
+    },
+    "identity": {
+      "title": "Identity Certificate",
+      "summary": "The yellow booklet for Tibetan refugees and stateless people from India. It usually can’t be renewed from abroad, so I’ll check with you first."
+    },
+    "diplomatic": {
+      "title": "Diplomatic or official passport",
+      "summary": "For people sent abroad on duty by the Government of India."
+    },
+    "appointment": {
+      "title": "Book an appointment",
+      "summary": "Book, change or cancel your visit. You can change or cancel only once."
     }
   },
   "documents": {
@@ -66,6 +88,16 @@
     "childPhoto": "Child’s photo as a JPG file, and signature or thumbprint",
     "indianPassport": "Indian passport: the photo page and the last page",
     "newPassport": "Italian (or other new) passport",
-    "decree": "Citizenship decree with English translation"
+    "decree": "Citizenship decree with English translation",
+    "nationalityProof": "Copy of your passport, or another document that shows you are Indian",
+    "travelReason": "Proof of why you need to travel",
+    "ticket": "Confirmed air ticket to India",
+    "italianPoliceReport": "If your passport was lost: Italian police report, with English translation",
+    "gepLetter": "Your Global Entry application, with its number and date",
+    "panCard": "PAN card",
+    "identityCertificate": "Identity Certificate, if you have one",
+    "registrationCertificate": "Registration Certificate (RC)",
+    "officialPassport": "Current diplomatic or official passport, if you have one",
+    "applicationForm": "Your application form, if it is ready"
   }
 }
